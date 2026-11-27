@@ -1,0 +1,1993 @@
+{
+  "version": "1.0.0",
+  "status": "proposed implementation baseline",
+  "fallbacks": [
+    {
+      "id": "other",
+      "label": "Other — Specify",
+      "icon": "Pencil",
+      "exclusive": false
+    },
+    {
+      "id": "unsure",
+      "label": "Not Sure — Need Guidance",
+      "icon": "CircleHelp",
+      "exclusive": true
+    },
+    {
+      "id": "private",
+      "label": "Prefer to Discuss Privately",
+      "icon": "LockKeyhole",
+      "exclusive": true
+    },
+    {
+      "id": "na",
+      "label": "Not Applicable",
+      "icon": "MinusCircle",
+      "exclusive": true
+    }
+  ],
+  "industries": [
+    {
+      "id": "technology-and-software",
+      "label": "Technology and Software"
+    },
+    {
+      "id": "healthcare-and-life-sciences",
+      "label": "Healthcare and Life Sciences"
+    },
+    {
+      "id": "banking-and-finance",
+      "label": "Banking and Finance"
+    },
+    {
+      "id": "insurance",
+      "label": "Insurance"
+    },
+    {
+      "id": "government-and-public-sector",
+      "label": "Government and Public Sector"
+    },
+    {
+      "id": "defense-and-aerospace",
+      "label": "Defense and Aerospace"
+    },
+    {
+      "id": "manufacturing-and-industrial",
+      "label": "Manufacturing and Industrial"
+    },
+    {
+      "id": "transportation-and-logistics",
+      "label": "Transportation and Logistics"
+    },
+    {
+      "id": "retail-and-e-commerce",
+      "label": "Retail and E-Commerce"
+    },
+    {
+      "id": "education",
+      "label": "Education"
+    },
+    {
+      "id": "construction-and-engineering",
+      "label": "Construction and Engineering"
+    },
+    {
+      "id": "real-estate",
+      "label": "Real Estate"
+    },
+    {
+      "id": "energy-and-utilities",
+      "label": "Energy and Utilities"
+    },
+    {
+      "id": "agriculture-and-mining",
+      "label": "Agriculture and Mining"
+    },
+    {
+      "id": "telecommunications",
+      "label": "Telecommunications"
+    },
+    {
+      "id": "media-and-entertainment",
+      "label": "Media and Entertainment"
+    },
+    {
+      "id": "marketing-and-advertising",
+      "label": "Marketing and Advertising"
+    },
+    {
+      "id": "professional-services",
+      "label": "Professional Services"
+    },
+    {
+      "id": "hospitality-and-tourism",
+      "label": "Hospitality and Tourism"
+    },
+    {
+      "id": "legal-services",
+      "label": "Legal Services"
+    },
+    {
+      "id": "nonprofit-and-associations",
+      "label": "Nonprofit and Associations"
+    },
+    {
+      "id": "consumer-products",
+      "label": "Consumer Products"
+    },
+    {
+      "id": "personal-project",
+      "label": "Personal Project"
+    },
+    {
+      "id": "multiple-industries",
+      "label": "Multiple Industries"
+    },
+    {
+      "id": "not-industry-specific",
+      "label": "Not Industry-Specific"
+    },
+    {
+      "id": "other",
+      "label": "Other"
+    }
+  ],
+  "branches": [
+    {
+      "id": "ai-integration",
+      "label": "Integrate AI Solutions",
+      "icon": "BrainCircuit",
+      "description": "Introduce intelligence into an existing product, device or operation.",
+      "groups": [
+        {
+          "id": "target",
+          "question": "What would you like to integrate AI into?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "ai-integration.target.website-or-web-application",
+              "label": "Website or Web Application",
+              "icon": "Globe",
+              "nodeRole": "existing-surface"
+            },
+            {
+              "id": "ai-integration.target.mobile-application",
+              "label": "Mobile Application",
+              "icon": "Smartphone",
+              "nodeRole": "existing-surface"
+            },
+            {
+              "id": "ai-integration.target.desktop-application",
+              "label": "Desktop Application",
+              "icon": "Monitor",
+              "nodeRole": "existing-surface"
+            },
+            {
+              "id": "ai-integration.target.internal-business-systems",
+              "label": "Internal Business Systems",
+              "icon": "Building2",
+              "nodeRole": "existing-surface"
+            },
+            {
+              "id": "ai-integration.target.existing-software-product",
+              "label": "Existing Software Product",
+              "icon": "Package",
+              "nodeRole": "existing-surface"
+            },
+            {
+              "id": "ai-integration.target.data-and-knowledge-systems",
+              "label": "Data and Knowledge Systems",
+              "icon": "Database",
+              "nodeRole": "existing-surface"
+            },
+            {
+              "id": "ai-integration.target.hardware-or-connected-devices",
+              "label": "Hardware or Connected Devices",
+              "icon": "Cpu",
+              "nodeRole": "existing-surface"
+            },
+            {
+              "id": "ai-integration.target.business-processes",
+              "label": "Business Processes",
+              "icon": "Workflow",
+              "nodeRole": "existing-surface"
+            }
+          ]
+        },
+        {
+          "id": "capability",
+          "question": "What would you like AI to do?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "ai-integration.capability.assist-users-and-employees",
+              "label": "Assist Users and Employees",
+              "icon": "Users",
+              "nodeRole": "ai-capability"
+            },
+            {
+              "id": "ai-integration.capability.understand-and-process-information",
+              "label": "Understand and Process Information",
+              "icon": "Files",
+              "nodeRole": "ai-capability"
+            },
+            {
+              "id": "ai-integration.capability.search-and-retrieve-knowledge",
+              "label": "Search and Retrieve Knowledge",
+              "icon": "BookOpen",
+              "nodeRole": "ai-capability"
+            },
+            {
+              "id": "ai-integration.capability.generate-content-and-responses",
+              "label": "Generate Content and Responses",
+              "icon": "Sparkles",
+              "nodeRole": "ai-capability"
+            },
+            {
+              "id": "ai-integration.capability.recognize-images-video-or-audio",
+              "label": "Recognize Images, Video or Audio",
+              "icon": "Video",
+              "nodeRole": "ai-capability"
+            },
+            {
+              "id": "ai-integration.capability.make-predictions-and-recommendations",
+              "label": "Make Predictions and Recommendations",
+              "icon": "TrendingUp",
+              "nodeRole": "ai-capability"
+            },
+            {
+              "id": "ai-integration.capability.execute-tasks-and-take-actions",
+              "label": "Execute Tasks and Take Actions",
+              "icon": "ListChecks",
+              "nodeRole": "ai-capability"
+            },
+            {
+              "id": "ai-integration.capability.analyze-data-and-generate-insights",
+              "label": "Analyze Data and Generate Insights",
+              "icon": "Database",
+              "nodeRole": "ai-capability"
+            }
+          ]
+        }
+      ],
+      "template": {
+        "flow": "Existing surface → Integration boundary → AI capability → Governed result",
+        "roadmap": [
+          "Identify integration contract",
+          "Validate information access",
+          "Prototype intelligence",
+          "Test outputs and permissions",
+          "Deploy and monitor"
+        ],
+        "openQuestions": "Which system supplies or consumes information? What actions may AI perform?"
+      },
+      "resources": [
+        {
+          "id": "existing-application",
+          "label": "Existing Application",
+          "icon": "Box"
+        },
+        {
+          "id": "api-documentation",
+          "label": "API Documentation",
+          "icon": "FileText"
+        },
+        {
+          "id": "data-or-knowledge-sources",
+          "label": "Data or Knowledge Sources",
+          "icon": "Database"
+        },
+        {
+          "id": "existing-ai-models",
+          "label": "Existing AI Models",
+          "icon": "BrainCircuit"
+        },
+        {
+          "id": "engineering-team",
+          "label": "Engineering Team",
+          "icon": "UsersRound"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "privacy-and-data-residency",
+          "label": "Privacy and Data Residency",
+          "icon": "Database"
+        },
+        {
+          "id": "human-approval",
+          "label": "Human Approval",
+          "icon": "CheckCheck"
+        },
+        {
+          "id": "existing-technology-compatibility",
+          "label": "Existing Technology Compatibility",
+          "icon": "Cpu"
+        },
+        {
+          "id": "local-or-offline-operation",
+          "label": "Local or Offline Operation",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "security-or-compliance",
+          "label": "Security or Compliance",
+          "icon": "ShieldCheck"
+        }
+      ]
+    },
+    {
+      "id": "new-product",
+      "label": "Build a New Product or Application",
+      "icon": "Boxes",
+      "description": "Create a new digital product or application from an idea.",
+      "groups": [
+        {
+          "id": "target",
+          "question": "What would you like to build?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "new-product.target.website",
+              "label": "Website",
+              "icon": "Globe",
+              "nodeRole": "application"
+            },
+            {
+              "id": "new-product.target.web-application",
+              "label": "Web Application",
+              "icon": "PanelsTopLeft",
+              "nodeRole": "application"
+            },
+            {
+              "id": "new-product.target.mobile-application",
+              "label": "Mobile Application",
+              "icon": "Smartphone",
+              "nodeRole": "application"
+            },
+            {
+              "id": "new-product.target.desktop-application",
+              "label": "Desktop Application",
+              "icon": "Monitor",
+              "nodeRole": "application"
+            },
+            {
+              "id": "new-product.target.software-platform",
+              "label": "Software Platform",
+              "icon": "Boxes",
+              "nodeRole": "application"
+            },
+            {
+              "id": "new-product.target.internal-business-tool",
+              "label": "Internal Business Tool",
+              "icon": "BriefcaseBusiness",
+              "nodeRole": "application"
+            },
+            {
+              "id": "new-product.target.custom-software-program",
+              "label": "Custom Software Program",
+              "icon": "Code2",
+              "nodeRole": "application"
+            },
+            {
+              "id": "new-product.target.ai-powered-product",
+              "label": "AI-Powered Product",
+              "icon": "BrainCircuit",
+              "nodeRole": "application"
+            }
+          ]
+        },
+        {
+          "id": "capability",
+          "question": "What capabilities would you like to include?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "new-product.capability.artificial-intelligence",
+              "label": "Artificial Intelligence",
+              "icon": "Sparkles",
+              "nodeRole": "feature"
+            },
+            {
+              "id": "new-product.capability.user-accounts-and-profiles",
+              "label": "User Accounts and Profiles",
+              "icon": "UserRound",
+              "nodeRole": "feature"
+            },
+            {
+              "id": "new-product.capability.communication-and-collaboration",
+              "label": "Communication and Collaboration",
+              "icon": "MessageSquare",
+              "nodeRole": "feature"
+            },
+            {
+              "id": "new-product.capability.data-management",
+              "label": "Data Management",
+              "icon": "Database",
+              "nodeRole": "feature"
+            },
+            {
+              "id": "new-product.capability.payments-and-transactions",
+              "label": "Payments and Transactions",
+              "icon": "CreditCard",
+              "nodeRole": "feature"
+            },
+            {
+              "id": "new-product.capability.scheduling-and-notifications",
+              "label": "Scheduling and Notifications",
+              "icon": "Bell",
+              "nodeRole": "feature"
+            },
+            {
+              "id": "new-product.capability.reporting-and-dashboards",
+              "label": "Reporting and Dashboards",
+              "icon": "FileChartColumn",
+              "nodeRole": "feature"
+            },
+            {
+              "id": "new-product.capability.media-and-content-management",
+              "label": "Media and Content Management",
+              "icon": "Sparkles",
+              "nodeRole": "feature"
+            },
+            {
+              "id": "new-product.capability.third-party-integrations",
+              "label": "Third-Party Integrations",
+              "icon": "Plug",
+              "nodeRole": "feature"
+            },
+            {
+              "id": "new-product.capability.workflow-automation",
+              "label": "Workflow Automation",
+              "icon": "Workflow",
+              "nodeRole": "feature"
+            }
+          ]
+        }
+      ],
+      "template": {
+        "flow": "Application surfaces → Application services → Data and external services",
+        "roadmap": [
+          "Confirm concept",
+          "Design experience",
+          "Build core features",
+          "Integrate services",
+          "Test and prepare release"
+        ],
+        "openQuestions": "Which capabilities are essential at launch? What publication channels are needed?"
+      },
+      "resources": [
+        {
+          "id": "sketches-or-wireframes",
+          "label": "Sketches or Wireframes",
+          "icon": "Box"
+        },
+        {
+          "id": "requirements-or-notes",
+          "label": "Requirements or Notes",
+          "icon": "Box"
+        },
+        {
+          "id": "design-files",
+          "label": "Design Files",
+          "icon": "PencilRuler"
+        },
+        {
+          "id": "prototype",
+          "label": "Prototype",
+          "icon": "Box"
+        },
+        {
+          "id": "existing-code",
+          "label": "Existing Code",
+          "icon": "Box"
+        },
+        {
+          "id": "engineering-team",
+          "label": "Engineering Team",
+          "icon": "UsersRound"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "security-or-compliance",
+          "label": "Security or Compliance",
+          "icon": "ShieldCheck"
+        },
+        {
+          "id": "accessibility",
+          "label": "Accessibility",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "required-platforms",
+          "label": "Required Platforms",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "publishing-or-distribution",
+          "label": "Publishing or Distribution",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "specific-technology",
+          "label": "Specific Technology",
+          "icon": "Cpu"
+        }
+      ]
+    },
+    {
+      "id": "modernize",
+      "label": "Improve or Extend Existing Software and Systems",
+      "icon": "Layers",
+      "description": "Improve, expand or repair a system that already exists.",
+      "groups": [
+        {
+          "id": "target",
+          "question": "What would you like us to work on?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "modernize.target.website-or-web-application",
+              "label": "Website or Web Application",
+              "icon": "Globe",
+              "nodeRole": "existing-system"
+            },
+            {
+              "id": "modernize.target.mobile-application",
+              "label": "Mobile Application",
+              "icon": "Smartphone",
+              "nodeRole": "existing-system"
+            },
+            {
+              "id": "modernize.target.desktop-application",
+              "label": "Desktop Application",
+              "icon": "Monitor",
+              "nodeRole": "existing-system"
+            },
+            {
+              "id": "modernize.target.enterprise-software",
+              "label": "Enterprise Software",
+              "icon": "Building2",
+              "nodeRole": "existing-system"
+            },
+            {
+              "id": "modernize.target.internal-business-system",
+              "label": "Internal Business System",
+              "icon": "Box",
+              "nodeRole": "existing-system"
+            },
+            {
+              "id": "modernize.target.existing-ai-system",
+              "label": "Existing AI System",
+              "icon": "BrainCircuit",
+              "nodeRole": "existing-system"
+            },
+            {
+              "id": "modernize.target.hardware-or-embedded-system",
+              "label": "Hardware or Embedded System",
+              "icon": "Box",
+              "nodeRole": "existing-system"
+            }
+          ]
+        },
+        {
+          "id": "capability",
+          "question": "What would you like to change?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "modernize.capability.add-new-features",
+              "label": "Add New Features",
+              "icon": "Sparkles",
+              "nodeRole": "change"
+            },
+            {
+              "id": "modernize.capability.integrate-ai-capabilities",
+              "label": "Integrate AI Capabilities",
+              "icon": "BrainCircuit",
+              "nodeRole": "change"
+            },
+            {
+              "id": "modernize.capability.improve-user-experience",
+              "label": "Improve User Experience",
+              "icon": "Users",
+              "nodeRole": "change"
+            },
+            {
+              "id": "modernize.capability.improve-performance-and-reliability",
+              "label": "Improve Performance and Reliability",
+              "icon": "Gauge",
+              "nodeRole": "change"
+            },
+            {
+              "id": "modernize.capability.modernize-existing-technology",
+              "label": "Modernize Existing Technology",
+              "icon": "Cpu",
+              "nodeRole": "change"
+            },
+            {
+              "id": "modernize.capability.expand-to-additional-platforms",
+              "label": "Expand to Additional Platforms",
+              "icon": "Sparkles",
+              "nodeRole": "change"
+            },
+            {
+              "id": "modernize.capability.improve-security-and-scalability",
+              "label": "Improve Security and Scalability",
+              "icon": "ShieldCheck",
+              "nodeRole": "change"
+            },
+            {
+              "id": "modernize.capability.resolve-technical-problems",
+              "label": "Resolve Technical Problems",
+              "icon": "Sparkles",
+              "nodeRole": "change"
+            },
+            {
+              "id": "modernize.capability.connect-additional-systems",
+              "label": "Connect Additional Systems",
+              "icon": "Plug",
+              "nodeRole": "change"
+            }
+          ]
+        }
+      ],
+      "template": {
+        "flow": "Existing system → Proposed change modules → Target system",
+        "roadmap": [
+          "Review baseline",
+          "Validate changes",
+          "Implement incrementally",
+          "Regression test",
+          "Release and observe"
+        ],
+        "openQuestions": "What must remain unchanged? Is source or deployment access available?"
+      },
+      "resources": [
+        {
+          "id": "source-code",
+          "label": "Source Code",
+          "icon": "Box"
+        },
+        {
+          "id": "design-files",
+          "label": "Design Files",
+          "icon": "PencilRuler"
+        },
+        {
+          "id": "system-documentation",
+          "label": "System Documentation",
+          "icon": "FileText"
+        },
+        {
+          "id": "test-results",
+          "label": "Test Results",
+          "icon": "Box"
+        },
+        {
+          "id": "existing-engineering-team",
+          "label": "Existing Engineering Team",
+          "icon": "UsersRound"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "maintain-existing-functionality",
+          "label": "Maintain Existing Functionality",
+          "icon": "BrainCircuit"
+        },
+        {
+          "id": "minimize-downtime",
+          "label": "Minimize Downtime",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "backward-compatibility",
+          "label": "Backward Compatibility",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "security-or-compliance",
+          "label": "Security or Compliance",
+          "icon": "ShieldCheck"
+        },
+        {
+          "id": "specific-technology",
+          "label": "Specific Technology",
+          "icon": "Cpu"
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "label": "Automate Tasks and Workflows",
+      "icon": "Workflow",
+      "description": "Reduce manual activity or create a new automated process.",
+      "groups": [
+        {
+          "id": "target",
+          "question": "What would you like to automate?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "automation.target.administrative-tasks",
+              "label": "Administrative Tasks",
+              "icon": "ClipboardList",
+              "nodeRole": "activity"
+            },
+            {
+              "id": "automation.target.customer-service",
+              "label": "Customer Service",
+              "icon": "Headset",
+              "nodeRole": "activity"
+            },
+            {
+              "id": "automation.target.sales-and-marketing",
+              "label": "Sales and Marketing",
+              "icon": "Megaphone",
+              "nodeRole": "activity"
+            },
+            {
+              "id": "automation.target.documents-and-records",
+              "label": "Documents and Records",
+              "icon": "FileText",
+              "nodeRole": "activity"
+            },
+            {
+              "id": "automation.target.data-collection-and-processing",
+              "label": "Data Collection and Processing",
+              "icon": "Database",
+              "nodeRole": "activity"
+            },
+            {
+              "id": "automation.target.financial-processes",
+              "label": "Financial Processes",
+              "icon": "Calculator",
+              "nodeRole": "activity"
+            },
+            {
+              "id": "automation.target.operational-processes",
+              "label": "Operational Processes",
+              "icon": "Box",
+              "nodeRole": "activity"
+            },
+            {
+              "id": "automation.target.software-and-it-operations",
+              "label": "Software and IT Operations",
+              "icon": "Code2",
+              "nodeRole": "activity"
+            },
+            {
+              "id": "automation.target.field-and-device-operations",
+              "label": "Field and Device Operations",
+              "icon": "Box",
+              "nodeRole": "activity"
+            }
+          ]
+        },
+        {
+          "id": "capability",
+          "question": "What should the automation accomplish?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "automation.capability.collect-and-process-information",
+              "label": "Collect and Process Information",
+              "icon": "Files",
+              "nodeRole": "action"
+            },
+            {
+              "id": "automation.capability.eliminate-repetitive-manual-tasks",
+              "label": "Eliminate Repetitive Manual Tasks",
+              "icon": "ListChecks",
+              "nodeRole": "action"
+            },
+            {
+              "id": "automation.capability.generate-documents-and-reports",
+              "label": "Generate Documents and Reports",
+              "icon": "FileChartColumn",
+              "nodeRole": "action"
+            },
+            {
+              "id": "automation.capability.send-messages-and-notifications",
+              "label": "Send Messages and Notifications",
+              "icon": "Bell",
+              "nodeRole": "action"
+            },
+            {
+              "id": "automation.capability.route-tasks-and-approvals",
+              "label": "Route Tasks and Approvals",
+              "icon": "ListChecks",
+              "nodeRole": "action"
+            },
+            {
+              "id": "automation.capability.synchronize-information",
+              "label": "Synchronize Information",
+              "icon": "Files",
+              "nodeRole": "action"
+            },
+            {
+              "id": "automation.capability.monitor-events-and-conditions",
+              "label": "Monitor Events and Conditions",
+              "icon": "Activity",
+              "nodeRole": "action"
+            },
+            {
+              "id": "automation.capability.execute-actions-automatically",
+              "label": "Execute Actions Automatically",
+              "icon": "Zap",
+              "nodeRole": "action"
+            }
+          ]
+        }
+      ],
+      "template": {
+        "flow": "Trigger → Processing → Decision or approval → Action → Outcome",
+        "roadmap": [
+          "Map workflow",
+          "Identify triggers and exceptions",
+          "Implement safe actions",
+          "Test representative cases",
+          "Monitor"
+        ],
+        "openQuestions": "What initiates the work? Which actions require approval?"
+      },
+      "resources": [
+        {
+          "id": "process-notes",
+          "label": "Process Notes",
+          "icon": "Box"
+        },
+        {
+          "id": "example-inputs-and-outputs",
+          "label": "Example Inputs and Outputs",
+          "icon": "Box"
+        },
+        {
+          "id": "existing-tools",
+          "label": "Existing Tools",
+          "icon": "Box"
+        },
+        {
+          "id": "sample-data",
+          "label": "Sample Data",
+          "icon": "Database"
+        },
+        {
+          "id": "workflow-documentation",
+          "label": "Workflow Documentation",
+          "icon": "Workflow"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "human-approval",
+          "label": "Human Approval",
+          "icon": "CheckCheck"
+        },
+        {
+          "id": "exception-handling",
+          "label": "Exception Handling",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "audit-trail",
+          "label": "Audit Trail",
+          "icon": "BrainCircuit"
+        },
+        {
+          "id": "existing-tool-compatibility",
+          "label": "Existing Tool Compatibility",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "security-or-compliance",
+          "label": "Security or Compliance",
+          "icon": "ShieldCheck"
+        }
+      ]
+    },
+    {
+      "id": "intelligence",
+      "label": "Implement Business Intelligence and Analytics",
+      "icon": "ChartNoAxesCombined",
+      "description": "Connect information to useful metrics, reporting and intelligence.",
+      "groups": [
+        {
+          "id": "target",
+          "question": "What would you like to gain intelligence from?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "intelligence.target.business-and-operational-data",
+              "label": "Business and Operational Data",
+              "icon": "Database",
+              "nodeRole": "source"
+            },
+            {
+              "id": "intelligence.target.sales-and-marketing-data",
+              "label": "Sales and Marketing Data",
+              "icon": "Database",
+              "nodeRole": "source"
+            },
+            {
+              "id": "intelligence.target.customer-data",
+              "label": "Customer Data",
+              "icon": "Database",
+              "nodeRole": "source"
+            },
+            {
+              "id": "intelligence.target.financial-data",
+              "label": "Financial Data",
+              "icon": "Database",
+              "nodeRole": "source"
+            },
+            {
+              "id": "intelligence.target.workforce-data",
+              "label": "Workforce Data",
+              "icon": "Database",
+              "nodeRole": "source"
+            },
+            {
+              "id": "intelligence.target.software-and-system-data",
+              "label": "Software and System Data",
+              "icon": "Database",
+              "nodeRole": "source"
+            },
+            {
+              "id": "intelligence.target.ai-model-data",
+              "label": "AI Model Data",
+              "icon": "Database",
+              "nodeRole": "source"
+            },
+            {
+              "id": "intelligence.target.devices-and-field-data",
+              "label": "Devices and Field Data",
+              "icon": "Database",
+              "nodeRole": "source"
+            },
+            {
+              "id": "intelligence.target.multiple-data-sources",
+              "label": "Multiple Data Sources",
+              "icon": "Database",
+              "nodeRole": "source"
+            }
+          ]
+        },
+        {
+          "id": "capability",
+          "question": "What intelligence would you like to achieve?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "intelligence.capability.kpi-and-performance-tracking",
+              "label": "KPI and Performance Tracking",
+              "icon": "Gauge",
+              "nodeRole": "intelligence-output"
+            },
+            {
+              "id": "intelligence.capability.interactive-dashboards",
+              "label": "Interactive Dashboards",
+              "icon": "LayoutDashboard",
+              "nodeRole": "intelligence-output"
+            },
+            {
+              "id": "intelligence.capability.automated-reporting",
+              "label": "Automated Reporting",
+              "icon": "FileChartColumn",
+              "nodeRole": "intelligence-output"
+            },
+            {
+              "id": "intelligence.capability.benchmarking-and-comparisons",
+              "label": "Benchmarking and Comparisons",
+              "icon": "Gauge",
+              "nodeRole": "intelligence-output"
+            },
+            {
+              "id": "intelligence.capability.predictive-analytics",
+              "label": "Predictive Analytics",
+              "icon": "TrendingUp",
+              "nodeRole": "intelligence-output"
+            },
+            {
+              "id": "intelligence.capability.real-time-monitoring",
+              "label": "Real-Time Monitoring",
+              "icon": "Activity",
+              "nodeRole": "intelligence-output"
+            },
+            {
+              "id": "intelligence.capability.anomaly-detection",
+              "label": "Anomaly Detection",
+              "icon": "Sparkles",
+              "nodeRole": "intelligence-output"
+            },
+            {
+              "id": "intelligence.capability.intelligent-search-and-insights",
+              "label": "Intelligent Search and Insights",
+              "icon": "Sparkles",
+              "nodeRole": "intelligence-output"
+            },
+            {
+              "id": "intelligence.capability.unified-data-intelligence",
+              "label": "Unified Data Intelligence",
+              "icon": "Database",
+              "nodeRole": "intelligence-output"
+            }
+          ]
+        }
+      ],
+      "template": {
+        "flow": "Data sources → Ingestion → Analysis → Metrics → Delivery",
+        "roadmap": [
+          "Confirm measures and data availability",
+          "Establish access",
+          "Validate calculations",
+          "Design outputs",
+          "Test and monitor"
+        ],
+        "openQuestions": "How are measures defined? What access and update cadence are available?"
+      },
+      "resources": [
+        {
+          "id": "data-sources",
+          "label": "Data Sources",
+          "icon": "Database"
+        },
+        {
+          "id": "example-reports",
+          "label": "Example Reports",
+          "icon": "FileChartColumn"
+        },
+        {
+          "id": "metric-definitions",
+          "label": "Metric Definitions",
+          "icon": "Box"
+        },
+        {
+          "id": "existing-dashboards",
+          "label": "Existing Dashboards",
+          "icon": "LayoutDashboard"
+        },
+        {
+          "id": "data-or-analytics-team",
+          "label": "Data or Analytics Team",
+          "icon": "Database"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "data-privacy",
+          "label": "Data Privacy",
+          "icon": "Database"
+        },
+        {
+          "id": "data-residency",
+          "label": "Data Residency",
+          "icon": "Database"
+        },
+        {
+          "id": "reporting-frequency",
+          "label": "Reporting Frequency",
+          "icon": "FileChartColumn"
+        },
+        {
+          "id": "access-permissions",
+          "label": "Access Permissions",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "metric-or-reporting-standards",
+          "label": "Metric or Reporting Standards",
+          "icon": "FileChartColumn"
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "label": "Build and Prototype Hardware, Embedded and IoT Solutions",
+      "icon": "Cpu",
+      "description": "Create a physical product, intelligent device or combined hardware/software system.",
+      "groups": [
+        {
+          "id": "target",
+          "question": "What would you like to create?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "hardware.target.physical-product-or-invention",
+              "label": "Physical Product or Invention",
+              "icon": "Box",
+              "nodeRole": "device"
+            },
+            {
+              "id": "hardware.target.smart-connected-device",
+              "label": "Smart Connected Device",
+              "icon": "RadioTower",
+              "nodeRole": "device"
+            },
+            {
+              "id": "hardware.target.embedded-computing-system",
+              "label": "Embedded Computing System",
+              "icon": "Cpu",
+              "nodeRole": "device"
+            },
+            {
+              "id": "hardware.target.custom-electronic-system",
+              "label": "Custom Electronic System",
+              "icon": "CircuitBoard",
+              "nodeRole": "device"
+            },
+            {
+              "id": "hardware.target.intelligent-camera-system",
+              "label": "Intelligent Camera System",
+              "icon": "Camera",
+              "nodeRole": "device"
+            },
+            {
+              "id": "hardware.target.sensor-and-monitoring-device",
+              "label": "Sensor and Monitoring Device",
+              "icon": "Activity",
+              "nodeRole": "device"
+            },
+            {
+              "id": "hardware.target.industrial-or-field-equipment",
+              "label": "Industrial or Field Equipment",
+              "icon": "Box",
+              "nodeRole": "device"
+            },
+            {
+              "id": "hardware.target.wearable-technology",
+              "label": "Wearable Technology",
+              "icon": "Watch",
+              "nodeRole": "device"
+            },
+            {
+              "id": "hardware.target.integrated-hardware-and-software-product",
+              "label": "Integrated Hardware and Software Product",
+              "icon": "Package",
+              "nodeRole": "device"
+            }
+          ]
+        },
+        {
+          "id": "capability",
+          "question": "What capabilities should it have?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "hardware.capability.sensing-and-data-collection",
+              "label": "Sensing and Data Collection",
+              "icon": "Database",
+              "nodeRole": "device-capability"
+            },
+            {
+              "id": "hardware.capability.camera-and-video-processing",
+              "label": "Camera and Video Processing",
+              "icon": "Camera",
+              "nodeRole": "device-capability"
+            },
+            {
+              "id": "hardware.capability.audio-and-voice-processing",
+              "label": "Audio and Voice Processing",
+              "icon": "AudioLines",
+              "nodeRole": "device-capability"
+            },
+            {
+              "id": "hardware.capability.on-device-ai",
+              "label": "On-Device AI",
+              "icon": "BrainCircuit",
+              "nodeRole": "device-capability"
+            },
+            {
+              "id": "hardware.capability.wireless-connectivity",
+              "label": "Wireless Connectivity",
+              "icon": "Wifi",
+              "nodeRole": "device-capability"
+            },
+            {
+              "id": "hardware.capability.remote-monitoring-and-control",
+              "label": "Remote Monitoring and Control",
+              "icon": "Activity",
+              "nodeRole": "device-capability"
+            },
+            {
+              "id": "hardware.capability.location-and-tracking",
+              "label": "Location and Tracking",
+              "icon": "MapPin",
+              "nodeRole": "device-capability"
+            },
+            {
+              "id": "hardware.capability.mechanical-or-electrical-control",
+              "label": "Mechanical or Electrical Control",
+              "icon": "Sparkles",
+              "nodeRole": "device-capability"
+            },
+            {
+              "id": "hardware.capability.web-or-mobile-companion-application",
+              "label": "Web or Mobile Companion Application",
+              "icon": "Sparkles",
+              "nodeRole": "device-capability"
+            },
+            {
+              "id": "hardware.capability.cloud-connectivity-and-synchronization",
+              "label": "Cloud Connectivity and Synchronization",
+              "icon": "Cloud",
+              "nodeRole": "device-capability"
+            }
+          ]
+        }
+      ],
+      "template": {
+        "flow": "Physical input → Embedded processing → Local output or connectivity → Companion services",
+        "roadmap": [
+          "Validate physical constraints",
+          "Select candidate components",
+          "Prototype",
+          "Bench and field test",
+          "Refine deployment"
+        ],
+        "openQuestions": "What environmental, power, size and safety constraints apply? Is a prototype available?"
+      },
+      "resources": [
+        {
+          "id": "sketches-or-cad-files",
+          "label": "Sketches or CAD Files",
+          "icon": "Box"
+        },
+        {
+          "id": "prototype",
+          "label": "Prototype",
+          "icon": "Box"
+        },
+        {
+          "id": "component-specifications",
+          "label": "Component Specifications",
+          "icon": "Box"
+        },
+        {
+          "id": "existing-firmware",
+          "label": "Existing Firmware",
+          "icon": "Box"
+        },
+        {
+          "id": "test-results",
+          "label": "Test Results",
+          "icon": "Box"
+        },
+        {
+          "id": "engineering-team",
+          "label": "Engineering Team",
+          "icon": "UsersRound"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "power-or-battery-limits",
+          "label": "Power or Battery Limits",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "size-or-weight-limits",
+          "label": "Size or Weight Limits",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "environmental-conditions",
+          "label": "Environmental Conditions",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "safety-or-certification",
+          "label": "Safety or Certification",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "offline-operation",
+          "label": "Offline Operation",
+          "icon": "Sparkles"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "label": "Conduct Research, Audits and Evaluations",
+      "icon": "Microscope",
+      "description": "Investigate a question, assess a system or produce evidence-based findings.",
+      "groups": [
+        {
+          "id": "engagement",
+          "question": "What type of engagement do you need?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "research.engagement.research",
+              "label": "Research",
+              "icon": "Microscope",
+              "nodeRole": "method"
+            },
+            {
+              "id": "research.engagement.technical-audit",
+              "label": "Technical Audit",
+              "icon": "ClipboardCheck",
+              "nodeRole": "method"
+            },
+            {
+              "id": "research.engagement.system-evaluation",
+              "label": "System Evaluation",
+              "icon": "Gauge",
+              "nodeRole": "method"
+            },
+            {
+              "id": "research.engagement.incident-investigation",
+              "label": "Incident Investigation",
+              "icon": "Search",
+              "nodeRole": "method"
+            },
+            {
+              "id": "research.engagement.testing-and-benchmarking",
+              "label": "Testing and Benchmarking",
+              "icon": "Gauge",
+              "nodeRole": "method"
+            },
+            {
+              "id": "research.engagement.technical-feasibility-study",
+              "label": "Technical Feasibility Study",
+              "icon": "FlaskConical",
+              "nodeRole": "method"
+            }
+          ]
+        },
+        {
+          "id": "target",
+          "question": "What should we examine?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "research.target.ai-models-and-intelligent-systems",
+              "label": "AI Models and Intelligent Systems",
+              "icon": "BrainCircuit",
+              "nodeRole": "study-subject"
+            },
+            {
+              "id": "research.target.software-and-system-architecture",
+              "label": "Software and System Architecture",
+              "icon": "Code2",
+              "nodeRole": "study-subject"
+            },
+            {
+              "id": "research.target.industry-and-emerging-technologies",
+              "label": "Industry and Emerging Technologies",
+              "icon": "Box",
+              "nodeRole": "study-subject"
+            },
+            {
+              "id": "research.target.data-and-algorithmic-performance",
+              "label": "Data and Algorithmic Performance",
+              "icon": "Database",
+              "nodeRole": "study-subject"
+            },
+            {
+              "id": "research.target.hardware-and-embedded-technologies",
+              "label": "Hardware and Embedded Technologies",
+              "icon": "Box",
+              "nodeRole": "study-subject"
+            },
+            {
+              "id": "research.target.security-safety-and-reliability",
+              "label": "Security, Safety and Reliability",
+              "icon": "ShieldCheck",
+              "nodeRole": "study-subject"
+            },
+            {
+              "id": "research.target.regulatory-compliance-and-governance",
+              "label": "Regulatory Compliance and Governance",
+              "icon": "ShieldCheck",
+              "nodeRole": "study-subject"
+            },
+            {
+              "id": "research.target.technology-vendors-and-products",
+              "label": "Technology Vendors and Products",
+              "icon": "Package",
+              "nodeRole": "study-subject"
+            },
+            {
+              "id": "research.target.specific-technical-incidents",
+              "label": "Specific Technical Incidents",
+              "icon": "Box",
+              "nodeRole": "study-subject"
+            }
+          ]
+        },
+        {
+          "id": "deliverable",
+          "question": "What would you like to receive?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "research.deliverable.research-report",
+              "label": "Research Report",
+              "icon": "FileChartColumn",
+              "nodeRole": "deliverable"
+            },
+            {
+              "id": "research.deliverable.audit-findings",
+              "label": "Audit Findings",
+              "icon": "ClipboardCheck",
+              "nodeRole": "deliverable"
+            },
+            {
+              "id": "research.deliverable.performance-benchmarks",
+              "label": "Performance Benchmarks",
+              "icon": "Gauge",
+              "nodeRole": "deliverable"
+            },
+            {
+              "id": "research.deliverable.investigation-findings",
+              "label": "Investigation Findings",
+              "icon": "Search",
+              "nodeRole": "deliverable"
+            },
+            {
+              "id": "research.deliverable.technical-recommendations",
+              "label": "Technical Recommendations",
+              "icon": "FileText",
+              "nodeRole": "deliverable"
+            },
+            {
+              "id": "research.deliverable.remediation-plan",
+              "label": "Remediation Plan",
+              "icon": "FileText",
+              "nodeRole": "deliverable"
+            }
+          ]
+        }
+      ],
+      "template": {
+        "flow": "Research question → Evidence → Evaluation method → Findings → Deliverable",
+        "roadmap": [
+          "Define question and scope",
+          "Agree evidence access and methodology",
+          "Conduct analysis",
+          "Validate findings",
+          "Deliver report"
+        ],
+        "openQuestions": "What evidence is available? Are independence or evaluation standards required?"
+      },
+      "resources": [
+        {
+          "id": "research-question-or-brief",
+          "label": "Research Question or Brief",
+          "icon": "Microscope"
+        },
+        {
+          "id": "relevant-evidence",
+          "label": "Relevant Evidence",
+          "icon": "Box"
+        },
+        {
+          "id": "system-documentation",
+          "label": "System Documentation",
+          "icon": "FileText"
+        },
+        {
+          "id": "test-data",
+          "label": "Test Data",
+          "icon": "Database"
+        },
+        {
+          "id": "existing-reports",
+          "label": "Existing Reports",
+          "icon": "FileChartColumn"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "confidentiality",
+          "label": "Confidentiality",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "independent-review",
+          "label": "Independent Review",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "evidence-access-restrictions",
+          "label": "Evidence Access Restrictions",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "evaluation-standards",
+          "label": "Evaluation Standards",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "report-deadline",
+          "label": "Report Deadline",
+          "icon": "FileChartColumn"
+        }
+      ]
+    },
+    {
+      "id": "consulting",
+      "label": "Technical Consulting and Engineering Support",
+      "icon": "Handshake",
+      "description": "Engage specialized engineers or technical leadership.",
+      "groups": [
+        {
+          "id": "target",
+          "question": "What kind of assistance do you need?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "consulting.target.technical-advisory",
+              "label": "Technical Advisory",
+              "icon": "MessagesSquare",
+              "nodeRole": "expertise"
+            },
+            {
+              "id": "consulting.target.system-architecture",
+              "label": "System Architecture",
+              "icon": "Network",
+              "nodeRole": "expertise"
+            },
+            {
+              "id": "consulting.target.ai-engineering",
+              "label": "AI Engineering",
+              "icon": "BrainCircuit",
+              "nodeRole": "expertise"
+            },
+            {
+              "id": "consulting.target.software-engineering",
+              "label": "Software Engineering",
+              "icon": "Code2",
+              "nodeRole": "expertise"
+            },
+            {
+              "id": "consulting.target.hardware-and-embedded-engineering",
+              "label": "Hardware and Embedded Engineering",
+              "icon": "Box",
+              "nodeRole": "expertise"
+            },
+            {
+              "id": "consulting.target.product-planning-and-design",
+              "label": "Product Planning and Design",
+              "icon": "PencilRuler",
+              "nodeRole": "expertise"
+            },
+            {
+              "id": "consulting.target.technical-leadership",
+              "label": "Technical Leadership",
+              "icon": "UsersRound",
+              "nodeRole": "expertise"
+            },
+            {
+              "id": "consulting.target.engineering-team-augmentation",
+              "label": "Engineering Team Augmentation",
+              "icon": "UsersRound",
+              "nodeRole": "expertise"
+            }
+          ]
+        },
+        {
+          "id": "engagement",
+          "question": "How would you like us to help?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "consulting.engagement.provide-expert-advice",
+              "label": "Provide Expert Advice",
+              "icon": "Handshake",
+              "nodeRole": "engagement"
+            },
+            {
+              "id": "consulting.engagement.define-a-technical-solution",
+              "label": "Define a Technical Solution",
+              "icon": "Handshake",
+              "nodeRole": "engagement"
+            },
+            {
+              "id": "consulting.engagement.resolve-a-technical-challenge",
+              "label": "Resolve a Technical Challenge",
+              "icon": "Handshake",
+              "nodeRole": "engagement"
+            },
+            {
+              "id": "consulting.engagement.work-alongside-an-existing-team",
+              "label": "Work Alongside an Existing Team",
+              "icon": "UsersRound",
+              "nodeRole": "engagement"
+            },
+            {
+              "id": "consulting.engagement.provide-dedicated-engineering-resources",
+              "label": "Provide Dedicated Engineering Resources",
+              "icon": "Handshake",
+              "nodeRole": "engagement"
+            },
+            {
+              "id": "consulting.engagement.manage-technical-execution",
+              "label": "Manage Technical Execution",
+              "icon": "Handshake",
+              "nodeRole": "engagement"
+            },
+            {
+              "id": "consulting.engagement.provide-ongoing-engineering-support",
+              "label": "Provide Ongoing Engineering Support",
+              "icon": "LifeBuoy",
+              "nodeRole": "engagement"
+            }
+          ]
+        }
+      ],
+      "template": {
+        "flow": "Client objective → Expertise → Engagement activities → Deliverables",
+        "roadmap": [
+          "Clarify engagement",
+          "Agree responsibilities",
+          "Assign expertise",
+          "Deliver work",
+          "Review outcomes"
+        ],
+        "openQuestions": "What ownership and availability are required? Are procurement constraints present?"
+      },
+      "resources": [
+        {
+          "id": "project-brief",
+          "label": "Project Brief",
+          "icon": "Box"
+        },
+        {
+          "id": "existing-team",
+          "label": "Existing Team",
+          "icon": "UsersRound"
+        },
+        {
+          "id": "technical-documentation",
+          "label": "Technical Documentation",
+          "icon": "FileText"
+        },
+        {
+          "id": "design-files",
+          "label": "Design Files",
+          "icon": "PencilRuler"
+        },
+        {
+          "id": "codebase-access-available",
+          "label": "Codebase Access Available",
+          "icon": "BrainCircuit"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "time-zone-or-availability",
+          "label": "Time Zone or Availability",
+          "icon": "BrainCircuit"
+        },
+        {
+          "id": "on-site-or-remote",
+          "label": "On-Site or Remote",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "procurement-requirements",
+          "label": "Procurement Requirements",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "security-clearance-or-access-restrictions",
+          "label": "Security Clearance or Access Restrictions",
+          "icon": "ShieldCheck"
+        },
+        {
+          "id": "specific-expertise",
+          "label": "Specific Expertise",
+          "icon": "Sparkles"
+        }
+      ]
+    },
+    {
+      "id": "opportunities",
+      "label": "Discover AI Opportunities",
+      "icon": "Lightbulb",
+      "description": "Identify promising AI use cases before committing to a specific solution.",
+      "groups": [
+        {
+          "id": "target",
+          "question": "Where would you like to explore AI opportunities?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "opportunities.target.business-operations",
+              "label": "Business Operations",
+              "icon": "Box",
+              "nodeRole": "opportunity-area"
+            },
+            {
+              "id": "opportunities.target.existing-products-and-services",
+              "label": "Existing Products and Services",
+              "icon": "Package",
+              "nodeRole": "opportunity-area"
+            },
+            {
+              "id": "opportunities.target.sales-and-marketing",
+              "label": "Sales and Marketing",
+              "icon": "Megaphone",
+              "nodeRole": "opportunity-area"
+            },
+            {
+              "id": "opportunities.target.customer-experience",
+              "label": "Customer Experience",
+              "icon": "Box",
+              "nodeRole": "opportunity-area"
+            },
+            {
+              "id": "opportunities.target.workforce-and-productivity",
+              "label": "Workforce and Productivity",
+              "icon": "Package",
+              "nodeRole": "opportunity-area"
+            },
+            {
+              "id": "opportunities.target.data-and-knowledge",
+              "label": "Data and Knowledge",
+              "icon": "Database",
+              "nodeRole": "opportunity-area"
+            },
+            {
+              "id": "opportunities.target.research-and-innovation",
+              "label": "Research and Innovation",
+              "icon": "Microscope",
+              "nodeRole": "opportunity-area"
+            },
+            {
+              "id": "opportunities.target.technology-and-infrastructure",
+              "label": "Technology and Infrastructure",
+              "icon": "Cpu",
+              "nodeRole": "opportunity-area"
+            },
+            {
+              "id": "opportunities.target.across-my-organization",
+              "label": "Across My Organization",
+              "icon": "Network",
+              "nodeRole": "opportunity-area"
+            }
+          ]
+        },
+        {
+          "id": "capability",
+          "question": "What would you like to achieve?",
+          "selection": "multi",
+          "optional": true,
+          "initialVisible": 6,
+          "options": [
+            {
+              "id": "opportunities.capability.reduce-operational-costs",
+              "label": "Reduce Operational Costs",
+              "icon": "Coins",
+              "nodeRole": "objective"
+            },
+            {
+              "id": "opportunities.capability.increase-productivity",
+              "label": "Increase Productivity",
+              "icon": "Package",
+              "nodeRole": "objective"
+            },
+            {
+              "id": "opportunities.capability.improve-products-and-services",
+              "label": "Improve Products and Services",
+              "icon": "Package",
+              "nodeRole": "objective"
+            },
+            {
+              "id": "opportunities.capability.improve-decision-making",
+              "label": "Improve Decision-Making",
+              "icon": "GitBranch",
+              "nodeRole": "objective"
+            },
+            {
+              "id": "opportunities.capability.generate-new-revenue-opportunities",
+              "label": "Generate New Revenue Opportunities",
+              "icon": "TrendingUp",
+              "nodeRole": "objective"
+            },
+            {
+              "id": "opportunities.capability.reduce-manual-work",
+              "label": "Reduce Manual Work",
+              "icon": "Sparkles",
+              "nodeRole": "objective"
+            },
+            {
+              "id": "opportunities.capability.improve-customer-experience",
+              "label": "Improve Customer Experience",
+              "icon": "Sparkles",
+              "nodeRole": "objective"
+            },
+            {
+              "id": "opportunities.capability.identify-competitive-advantages",
+              "label": "Identify Competitive Advantages",
+              "icon": "Sparkles",
+              "nodeRole": "objective"
+            }
+          ]
+        }
+      ],
+      "template": {
+        "flow": "Business area → Desired outcome → Candidate use cases → Assessment",
+        "roadmap": [
+          "Identify candidate use cases",
+          "Evaluate value and feasibility",
+          "Prioritize",
+          "Recommend pilot or assessment",
+          "Validate before build"
+        ],
+        "openQuestions": "What evidence would establish value? Which areas should be assessed?"
+      },
+      "resources": [
+        {
+          "id": "existing-process-notes",
+          "label": "Existing Process Notes",
+          "icon": "Box"
+        },
+        {
+          "id": "data-inventory",
+          "label": "Data Inventory",
+          "icon": "Database"
+        },
+        {
+          "id": "technology-inventory",
+          "label": "Technology Inventory",
+          "icon": "Cpu"
+        },
+        {
+          "id": "business-objectives",
+          "label": "Business Objectives",
+          "icon": "Box"
+        },
+        {
+          "id": "existing-ai-initiatives",
+          "label": "Existing AI Initiatives",
+          "icon": "BrainCircuit"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "data-privacy",
+          "label": "Data Privacy",
+          "icon": "Database"
+        },
+        {
+          "id": "regulatory-constraints",
+          "label": "Regulatory Constraints",
+          "icon": "BrainCircuit"
+        },
+        {
+          "id": "existing-technology-restrictions",
+          "label": "Existing Technology Restrictions",
+          "icon": "Cpu"
+        },
+        {
+          "id": "human-oversight",
+          "label": "Human Oversight",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "specific-areas-to-exclude",
+          "label": "Specific Areas to Exclude",
+          "icon": "Sparkles"
+        }
+      ]
+    }
+  ],
+  "parameters": {
+    "timeline": [
+      "As Soon as Possible",
+      "Within 1 Month",
+      "1–3 Months",
+      "3–6 Months",
+      "6–12 Months",
+      "Flexible / Not Yet Determined"
+    ],
+    "investment": [
+      {
+        "id": "budget-0",
+        "label": "Under $5,000",
+        "minInclusive": 0,
+        "maxExclusive": 5000,
+        "currency": "USD"
+      },
+      {
+        "id": "budget-1",
+        "label": "$5,000–$14,999",
+        "minInclusive": 5000,
+        "maxExclusive": 15000,
+        "currency": "USD"
+      },
+      {
+        "id": "budget-2",
+        "label": "$15,000–$29,999",
+        "minInclusive": 15000,
+        "maxExclusive": 30000,
+        "currency": "USD"
+      },
+      {
+        "id": "budget-3",
+        "label": "$30,000–$49,999",
+        "minInclusive": 30000,
+        "maxExclusive": 50000,
+        "currency": "USD"
+      },
+      {
+        "id": "budget-4",
+        "label": "$50,000–$99,999",
+        "minInclusive": 50000,
+        "maxExclusive": 100000,
+        "currency": "USD"
+      },
+      {
+        "id": "budget-5",
+        "label": "$100,000–$249,999",
+        "minInclusive": 100000,
+        "maxExclusive": 250000,
+        "currency": "USD"
+      },
+      {
+        "id": "budget-6",
+        "label": "$250,000+",
+        "minInclusive": 250000,
+        "maxExclusive": null,
+        "currency": "USD"
+      },
+      {
+        "id": "budget-7",
+        "label": "Budget Not Yet Established",
+        "minInclusive": null,
+        "maxExclusive": null,
+        "currency": "USD"
+      },
+      {
+        "id": "budget-8",
+        "label": "Prefer to Discuss Privately",
+        "minInclusive": null,
+        "maxExclusive": null,
+        "currency": "USD"
+      }
+    ]
+  }
+}

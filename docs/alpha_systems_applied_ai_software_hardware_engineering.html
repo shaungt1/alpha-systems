@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alpha Systems | Applied AI, Software & Hardware Engineering · Edge IoT</title>
+  <meta name="description" content="Alpha Systems (alphasystems.io) is an AI engineering consultancy and forward-deployed research and development firm architecting enterprise platforms, applied intelligence solutions, and edge IoT systems from conception to scale." />
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            void: '#06080C',
+            surface: '#0C1017',
+            surfaceHover: '#111722',
+            reflective: '#FFFFFF',
+            starlight: '#F8FAFC',
+            mutedText: '#94A3B8',
+            subtleText: '#64748B',
+            electricBlue: '#3B82F6',
+            iceBlue: '#38BDF8',
+            deepBlue: '#2563EB',
+            auroraGreen: '#10B981',
+            cosmicPurple: '#6D28D9',
+            whisperCrimson: '#DC2626',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-void: #06080C;
+      --bg-surface: #0C1017;
+      --bg-surface-hover: #111722;
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-hover: rgba(56, 189, 248, 0.35);
+      --ink-primary: #F8FAFC;
+      --ink-secondary: #94A3B8;
+      --accent-blue: #3B82F6;
+      --accent-ice: #38BDF8;
+      --accent-green: #10B981;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--ink-primary);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: -0.03em;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.14em;
+    }
+
+    /* Ambient Hero Light Field: Rich Electric/Cyan-Blue -> Subtle Purple -> Whisper of Crimson in Corner */
+    .hero-ambient-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        /* Primary Electric Blue & Deep Cyan-Blue Atmospheric Glow */
+        radial-gradient(ellipse 68% 52% at 24% 18%, rgba(37, 99, 235, 0.24) 0%, rgba(56, 189, 248, 0.11) 38%, transparent 72%),
+        /* Secondary Cyan-Blue Wave Wash */
+        radial-gradient(ellipse 58% 45% at 72% 32%, rgba(14, 165, 233, 0.16) 0%, rgba(37, 99, 235, 0.08) 45%, transparent 75%),
+        /* Subtle Hint of Cosmic Purple */
+        radial-gradient(ellipse 46% 42% at 84% 16%, rgba(109, 40, 217, 0.15) 0%, transparent 68%),
+        /* Barely Perceptible Whisper of Crimson Red Tucked in Far Corner */
+        radial-gradient(circle at 96% 6%, rgba(220, 38, 38, 0.08) 0%, transparent 32%);
+    }
+
+    /* Material Dark Card: Crisp 1px Hairline Border, Zero Drop Shadows */
+    .md-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .md-card:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-hover);
+    }
+
+    /* Ambient Header Glow Card (Inspired by Dark Material Insights Banner) */
+    .md-glow-banner {
+      background:
+        radial-gradient(ellipse 55% 90% at 12% 15%, rgba(56, 189, 248, 0.14) 0%, rgba(37, 99, 235, 0.07) 45%, transparent 75%),
+        radial-gradient(ellipse 45% 80% at 92% 85%, rgba(109, 40, 217, 0.11) 0%, transparent 70%),
+        #0C1017;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    /* Hairline Section Divider */
+    .hairline-divider {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(56, 189, 248, 0.28) 28%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(109, 40, 217, 0.22) 74%,
+        transparent 100%
+      );
+    }
+
+    /* Reflective White Node Pulse (Matching Request -> Edge -> Origin Reference) */
+    @keyframes specularPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7), 0 0 18px rgba(255, 255, 255, 0.85);
+      }
+      50% {
+        box-shadow: 0 0 0 9px rgba(255, 255, 255, 0), 0 0 26px rgba(56, 189, 248, 0.65);
+      }
+    }
+
+    .white-node-glow {
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.85), 0 0 32px rgba(56, 189, 248, 0.35);
+    }
+
+    .white-node-pulse {
+      animation: specularPulse 2.8s infinite ease-in-out;
+    }
+
+    /* Animated Light Beam along Request Path */
+    @keyframes beamTravel {
+      0% {
+        stroke-dashoffset: 240;
+      }
+      100% {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .light-beam-flow {
+      stroke-dasharray: 60 180;
+      animation: beamTravel 2.4s linear infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06080C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3B82F6;
+    }
+  </style>
+</head>
+<body class="bg-void text-starlight selection:bg-electricBlue/25 selection:text-reflective">
+
+  <!-- ==================== STICKY TOP NAVIGATION ==================== -->
+  <header class="fixed top-0 inset-x-0 z-40 bg-void/80 backdrop-blur-md border-b border-white/[0.09]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Left: Reflective White α1 Emblem + ALPHA SYSTEMS -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-9 h-9 rounded-md bg-surface border border-white/[0.12] group-hover:border-iceBlue/50 flex items-center justify-center transition-colors relative overflow-hidden">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Alpha One Emblem">
+            <!-- Geometric Alpha (α) in Pure Reflective White -->
+            <path d="M18.6 10.2C17.4 8.8 15.7 8 13.6 8C9.6 8 6.6 11.4 6.6 16C6.6 20.6 9.6 24 13.6 24C15.9 24 17.7 23 18.9 21.3L22.2 24" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M21.5 8.8L17.1 18.8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Numeral 1 in Reflective White with Subtle Ice-Blue Vertex -->
+            <path d="M25.4 11.2L27.4 9.8V22.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="15.0" cy="16" r="1.6" fill="#38BDF8"/>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display font-semibold text-sm sm:text-base tracking-wider text-reflective leading-none">
+            ALPHA SYSTEMS
+          </span>
+          <span class="font-mono text-[10px] tracking-[0.18em] text-mutedText mt-0.5 hidden sm:inline">
+            ALPHASYSTEMS.IO
+          </span>
+        </div>
+      </a>
+
+      <!-- Center Navigation Links -->
+      <nav class="hidden md:flex items-center gap-8 font-mono text-xs tracking-[0.14em] text-mutedText">
+        <a href="#capabilities" class="hover:text-reflective transition-colors">CAPABILITIES</a>
+        <a href="#proprietary-ip" class="hover:text-reflective transition-colors">PROPRIETARY IP</a>
+        <a href="#mission" class="hover:text-reflective transition-colors">MISSION</a>
+        <a href="#engagement" class="hover:text-reflective transition-colors">ENGAGEMENT</a>
+      </nav>
+
+      <!-- Right CTA Pill + Mobile Menu Button -->
+      <div class="flex items-center gap-3">
+        <button
+          onclick="openBriefingModal()"
+          class="font-mono text-xs tracking-[0.14em] uppercase px-4 py-2 rounded-full bg-reflective text-void font-semibold hover:bg-iceBlue transition-colors flex items-center gap-2 group"
+        >
+          <span>Initiate Briefing</span>
+          <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+        </button>
+
+        <button
+          id="mobileMenuBtn"
+          onclick="toggleMobileMenu()"
+          class="md:hidden p-2 rounded-md bg-surface border border-white/[0.09] text-mutedText hover:text-reflective"
+          aria-label="Toggle Menu"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileMenu" class="hidden md:hidden bg-surface border-b border-white/[0.09] px-4 py-4 space-y-2.5 font-mono text-xs tracking-[0.14em]">
+      <a href="#capabilities" onclick="toggleMobileMenu()" class="block py-2 text-mutedText hover:text-reflective">01 // CAPABILITIES</a>
+      <a href="#proprietary-ip" onclick="toggleMobileMenu()" class="block py-2 text-mutedText hover:text-reflective">02 // PROPRIETARY IP</a>
+      <a href="#mission" onclick="toggleMobileMenu()" class="block py-2 text-mutedText hover:text-reflective">03 // MISSION</a>
+      <a href="#engagement" onclick="toggleMobileMenu()" class="block py-2 text-mutedText hover:text-reflective">04 // ENGAGEMENT</a>
+    </div>
+  </header>
+
+  <!-- ==================== SECTION 01: HERO & TELEMETRY PATH ==================== -->
+  <section id="top" class="relative min-h-screen pt-28 pb-16 flex flex-col justify-between overflow-hidden">
+    <!-- Ambient Blue/Cyan-Blue -> Subtle Purple -> Whisper Crimson Backdrop -->
+    <div class="hero-ambient-glow"></div>
+
+    <!-- Generative Flowing Light Waves & Ice-Blue/White Particle Field Canvas -->
+    <canvas id="lightWaveCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Main Hero Content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-auto pt-6 sm:pt-10 w-full">
+      <div class="max-w-4xl">
+        <!-- Technical Eyebrow Pill -->
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface/90 border border-white/[0.09] mb-6 backdrop-blur-sm">
+          <span class="w-2 h-2 rounded-full bg-auroraGreen"></span>
+          <span class="font-mono text-[10px] sm:text-[11px] tracking-[0.14em] text-starlight/90 uppercase">
+            APPLIED AI, SOFTWARE &amp; HARDWARE ENGINEERING · ARCHITECTURE · INTELLIGENCE · RESEARCH · EDGE IOT
+          </span>
+        </div>
+
+        <!-- Display Headline -->
+        <h1 class="font-display font-semibold text-4xl sm:text-6xl lg:text-[66px] text-reflective leading-[1.05] mb-6">
+          Enterprise Systems and Applied Intelligence,
+          <span class="bg-gradient-to-r from-reflective via-iceBlue to-electricBlue bg-clip-text text-transparent">
+            Engineered from First Principles.
+          </span>
+        </h1>
+
+        <!-- Locked-In Positioning Sub-Headline -->
+        <p class="text-base sm:text-xl text-mutedText max-w-3xl leading-relaxed mb-9 font-normal">
+          <strong class="text-reflective font-medium">Alpha Systems</strong> is an AI engineering consultancy and forward-deployed research and development firm that architects, builds, and deploys enterprise platforms, applied intelligence solutions, and edge IoT systems from conception to scale.
+        </p>
+
+        <!-- Primary & Secondary CTAs (Reflective White Primary + Clean Obsidian Hairline Secondary) -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-14">
+          <a
+            href="#capabilities"
+            class="font-mono text-xs tracking-[0.14em] uppercase px-7 py-4 rounded-full bg-reflective text-void font-semibold hover:bg-iceBlue transition-colors text-center flex items-center justify-center gap-2"
+          >
+            <span>Explore Capabilities</span>
+            <span>↓</span>
+          </a>
+          <button
+            onclick="openBriefingModal('01. Diagnostic & Architecture Sprint')"
+            class="font-mono text-xs tracking-[0.14em] uppercase px-7 py-4 rounded-full bg-surface/90 text-reflective border border-white/[0.14] hover:border-electricBlue transition-colors text-center flex items-center justify-center gap-2.5"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-electricBlue"></span>
+            <span>Request Technical Audit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Telemetry Request Path Card (Inspired by Request -> Edge -> Origin) -->
+      <div class="md-card rounded-xl p-5 sm:p-7 backdrop-blur-md">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/[0.09]">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-auroraGreen"></span>
+            <span id="pathHeaderTitle" class="font-display font-medium text-base sm:text-lg text-reflective">
+              Request path — Edge IoT &amp; Sensor Inference
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setTelemetryMode('edge')" data-tmode="edge" class="tmode-btn font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1.5 rounded-full bg-reflective text-void font-semibold transition-colors">
+              Edge IoT
+            </button>
+            <button onclick="setTelemetryMode('agents')" data-tmode="agents" class="tmode-btn font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1.5 rounded-full bg-void text-mutedText border border-white/[0.09] hover:text-reflective transition-colors">
+              Multi-Agent
+            </button>
+            <button onclick="setTelemetryMode('enterprise')" data-tmode="enterprise" class="tmode-btn font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1.5 rounded-full bg-void text-mutedText border border-white/[0.09] hover:text-reflective transition-colors">
+              Enterprise API
+            </button>
+            <span id="pathMetricBadge" class="font-mono text-xs text-mutedText pl-2">
+              4.2 ms, 3 hops
+            </span>
+          </div>
+        </div>
+
+        <!-- Glowing White Nodes + Animated Light Beam Arc -->
+        <div class="relative py-8 sm:py-10">
+          <!-- Curved Light Beam SVG (Desktop) -->
+          <svg class="hidden md:block absolute inset-x-16 top-1/2 -translate-y-4 w-[calc(100%-8rem)] h-24 pointer-events-none" viewBox="0 0 800 90" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="whiteBeamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(59,130,246,0.1)" />
+                <stop offset="50%" stop-color="rgba(255,255,255,0.95)" />
+                <stop offset="100%" stop-color="rgba(56,189,248,0.2)" />
+              </linearGradient>
+            </defs>
+            <!-- Static Subtle Path -->
+            <path d="M 30 62 Q 400 -8, 770 62" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
+            <!-- Traveling Reflective White Light Beam -->
+            <path d="M 30 62 Q 400 -8, 770 62" fill="none" stroke="url(#whiteBeamGrad)" stroke-width="3" stroke-linecap="round" class="light-beam-flow" />
+          </svg>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10" id="telemetryNodesRow">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-white/[0.09] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-mutedText">
+          <p id="pathSummaryText">
+            On-device computer vision and quantized inference running locally on neural accelerators with encrypted asynchronous sync to cloud command systems.
+          </p>
+          <span id="pathStackTag" class="font-mono text-[10px] tracking-[0.14em] text-iceBlue shrink-0">
+            C++ · PYTHON · NPU · ZERO-LATENCY
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Domain Strip -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-10">
+      <div class="border-t border-white/[0.09] pt-5 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] tracking-[0.14em] text-mutedText">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span class="text-reflective">ENTERPRISE AI</span>
+          <span class="text-subtleText">·</span>
+          <span class="text-iceBlue">MULTI-AGENT SYSTEMS</span>
+          <span class="text-subtleText">·</span>
+          <span>CROSS-PLATFORM SOFTWARE</span>
+          <span class="text-subtleText">·</span>
+          <span class="text-electricBlue">EDGE IOT &amp; HARDWARE R&amp;D</span>
+          <span class="text-subtleText">·</span>
+          <span class="text-auroraGreen">COLLECTIVE INTELLIGENCE</span>
+        </div>
+        <div class="text-[11px] text-subtleText">
+          SILICON VALLEY, CA // A PRITCHARD COMPANY LLC VENTURE
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hairline-divider"></div>
+
+  <!-- ==================== SECTION 02: THE MISSION ==================== -->
+  <section id="mission" class="py-20 sm:py-28 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="md-glow-banner rounded-xl p-8 sm:p-12 lg:p-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-void/70 border border-white/[0.09] font-mono text-[11px] tracking-[0.14em] text-iceBlue uppercase mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-electricBlue"></span>
+          <span>THE MISSION // COLLECTIVE INTELLIGENCE &amp; INTERCONNECTION</span>
+        </div>
+
+        <h2 class="font-display font-semibold text-3xl sm:text-5xl text-reflective leading-[1.08] max-w-4xl mb-8">
+          The bigger vision has never been just about building a tool that works.
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-base sm:text-lg text-mutedText leading-relaxed">
+          <p>
+            Organizations, associations, and enterprises sit on vast networks of dormant knowledge, relationships, and technical expertise—trapped inside disconnected databases and isolated operational workflows.
+          </p>
+          <p class="text-starlight">
+            <strong class="text-reflective font-semibold">Alpha Systems</strong> engineers the AI, software, and hardware infrastructure that wires those systems together and unlocks what your community already knows—making it effortless for people to find each other, learn from one another, and execute at scale.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 03: CORE CAPABILITIES (6-PILLAR GRID) ==================== -->
+  <section id="capabilities" class="py-20 sm:py-28 border-t border-white/[0.09]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6">
+        <div>
+          <p class="font-mono text-xs tracking-[0.14em] text-electricBlue uppercase mb-3">
+            [ CAPABILITIES // END-TO-END ENGINEERING &amp; ADVISORY ]
+          </p>
+          <h2 class="font-display font-semibold text-3xl sm:text-5xl text-reflective">
+            Six Pillars. One Unified Engineering Standard.
+          </h2>
+        </div>
+
+        <!-- Interactive Filter Tabs -->
+        <div class="flex flex-wrap gap-2" id="capabilityTabs">
+          <button onclick="filterCapabilities('all')" data-cap="all" class="cap-tab font-mono text-[11px] tracking-[0.14em] uppercase px-4 py-2 rounded-full bg-reflective text-void font-semibold transition-colors">
+            All Pillars (06)
+          </button>
+          <button onclick="filterCapabilities('ai')" data-cap="ai" class="cap-tab font-mono text-[11px] tracking-[0.14em] uppercase px-4 py-2 rounded-full bg-surface text-mutedText border border-white/[0.09] hover:text-reflective transition-colors">
+            AI &amp; Agents
+          </button>
+          <button onclick="filterCapabilities('software')" data-cap="software" class="cap-tab font-mono text-[11px] tracking-[0.14em] uppercase px-4 py-2 rounded-full bg-surface text-mutedText border border-white/[0.09] hover:text-reflective transition-colors">
+            Software &amp; APIs
+          </button>
+          <button onclick="filterCapabilities('hardware')" data-cap="hardware" class="cap-tab font-mono text-[11px] tracking-[0.14em] uppercase px-4 py-2 rounded-full bg-surface text-mutedText border border-white/[0.09] hover:text-reflective transition-colors">
+            Edge IoT &amp; R&amp;D
+          </button>
+          <button onclick="filterCapabilities('advisory')" data-cap="advisory" class="cap-tab font-mono text-[11px] tracking-[0.14em] uppercase px-4 py-2 rounded-full bg-surface text-mutedText border border-white/[0.09] hover:text-reflective transition-colors">
+            Advisory &amp; Growth
+          </button>
+        </div>
+      </div>
+
+      <!-- 6-Pillar Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="capabilitiesGrid">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </section>
+
+  <div class="hairline-divider"></div>
+
+  <!-- ==================== SECTION 04: PROPRIETARY PLATFORMS & R&D PORTFOLIO ==================== -->
+  <section id="proprietary-ip" class="py-20 sm:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-12">
+        <p class="font-mono text-xs tracking-[0.14em] text-iceBlue uppercase mb-3">
+          [ PROPRIETARY IP // ZERO-TO-ONE PLATFORMS &amp; HARDWARE ]
+        </p>
+        <h2 class="font-display font-semibold text-3xl sm:text-5xl text-reflective mb-4">
+          Battle-Tested Systems Built from Blank Slate to Production.
+        </h2>
+        <p class="text-mutedText text-base sm:text-lg">
+          Everything we advise on is grounded in proprietary software platforms, multi-agent engines, and embedded hardware we have architected and shipped ourselves.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- 1. Honesty AI -->
+        <div class="md-card rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-[10px] tracking-[0.14em] text-iceBlue uppercase">VERIFICATION &amp; INTEGRITY ENGINE</span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-void border border-white/[0.09] text-starlight">
+                <span class="w-1.5 h-1.5 rounded-full bg-auroraGreen"></span>
+                PRODUCTION
+              </span>
+            </div>
+            <h3 class="font-display font-semibold text-2xl text-reflective mb-3">Honesty AI</h3>
+            <p class="text-sm text-mutedText leading-relaxed mb-6">
+              Zero-to-one production AI platform engineered for truth verification, decision auditing, and high-trust operational workflows where accuracy and lineage cannot be compromised.
+            </p>
+          </div>
+          <div class="pt-4 border-t border-white/[0.09] flex items-center justify-between font-mono text-[11px] text-subtleText">
+            <span>AUDIT PIPELINES · GUARDRAILS</span>
+            <span class="text-starlight">α1 IP // 01</span>
+          </div>
+        </div>
+
+        <!-- 2. NeuroFlo -->
+        <div class="md-card rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-[10px] tracking-[0.14em] text-iceBlue uppercase">CLINICAL &amp; REVENUE INTELLIGENCE</span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-void border border-white/[0.09] text-starlight">
+                <span class="w-1.5 h-1.5 rounded-full bg-auroraGreen"></span>
+                PRODUCTION
+              </span>
+            </div>
+            <h3 class="font-display font-semibold text-2xl text-reflective mb-3">NeuroFlo</h3>
+            <p class="text-sm text-mutedText leading-relaxed mb-6">
+              Real-time surgical operative note capture, automated CPT/ICD-10 medical coding with human-in-the-loop audit trails, and bidirectional Cerner &amp; Epic SMART on FHIR integration.
+            </p>
+          </div>
+          <div class="pt-4 border-t border-white/[0.09] flex items-center justify-between font-mono text-[11px] text-subtleText">
+            <span>HL7 FHIR · EHR INTERCONNECTION</span>
+            <span class="text-starlight">α1 IP // 02</span>
+          </div>
+        </div>
+
+        <!-- 3. Collective Knowledge Graph Engine -->
+        <div class="md-card rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-[10px] tracking-[0.14em] text-iceBlue uppercase">ASSOCIATION &amp; ENTERPRISE DISCOVERY</span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-void border border-white/[0.09] text-starlight">
+                <span class="w-1.5 h-1.5 rounded-full bg-electricBlue"></span>
+                DEPLOYED
+              </span>
+            </div>
+            <h3 class="font-display font-semibold text-2xl text-reflective mb-3">Collective Knowledge Graph Engine</h3>
+            <p class="text-sm text-mutedText leading-relaxed mb-6">
+              Semantic expertise mapping and peer-to-peer discovery infrastructure that turns scattered member data, event transcripts, and documents into active community intelligence.
+            </p>
+          </div>
+          <div class="pt-4 border-t border-white/[0.09] flex items-center justify-between font-mono text-[11px] text-subtleText">
+            <span>GRAPH MEMORY · SEMANTIC SEARCH</span>
+            <span class="text-starlight">α1 IP // 03</span>
+          </div>
+        </div>
+
+        <!-- 4. Edge Vision & Telemetry Pipeline -->
+        <div class="md-card rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-[10px] tracking-[0.14em] text-electricBlue uppercase">NPU / EMBEDDED INFERENCE</span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-void border border-white/[0.09] text-starlight">
+                <span class="w-1.5 h-1.5 rounded-full bg-electricBlue"></span>
+                DEPLOYED
+              </span>
+            </div>
+            <h3 class="font-display font-semibold text-2xl text-reflective mb-3">Edge Vision &amp; Telemetry Pipeline</h3>
+            <p class="text-sm text-mutedText leading-relaxed mb-6">
+              Low-latency object detection, tracking, and OCR pipelines deployed directly on edge accelerators for first responders, fleet safety, and offline field operations.
+            </p>
+          </div>
+          <div class="pt-4 border-t border-white/[0.09] flex items-center justify-between font-mono text-[11px] text-subtleText">
+            <span>HAILO · JETSON · C++ / PYTHON</span>
+            <span class="text-starlight">α1 IP // 04</span>
+          </div>
+        </div>
+
+        <!-- 5. C.H.I.P. Agentic Workspace -->
+        <div class="md-card rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-[10px] tracking-[0.14em] text-iceBlue uppercase">LOCAL-FIRST MULTI-AGENT RUNTIME</span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-void border border-white/[0.09] text-starlight">
+                <span class="w-1.5 h-1.5 rounded-full bg-auroraGreen"></span>
+                ACTIVE R&amp;D
+              </span>
+            </div>
+            <h3 class="font-display font-semibold text-2xl text-reflective mb-3">C.H.I.P. Agentic Workspace</h3>
+            <p class="text-sm text-mutedText leading-relaxed mb-6">
+              Cross-platform real-time voice and agentic assistant unifying web, desktop, mobile, and browser workflows with local-first state synchronization.
+            </p>
+          </div>
+          <div class="pt-4 border-t border-white/[0.09] flex items-center justify-between font-mono text-[11px] text-subtleText">
+            <span>VOICE · DESKTOP · BROWSER</span>
+            <span class="text-starlight">α1 IP // 05</span>
+          </div>
+        </div>
+
+        <!-- 6. Ember / Embermark -->
+        <div class="md-card rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-[10px] tracking-[0.14em] text-electricBlue uppercase">PHYSICAL-DIGITAL HARDWARE R&amp;D</span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-void border border-white/[0.09] text-starlight">
+                <span class="w-1.5 h-1.5 rounded-full bg-electricBlue"></span>
+                HARDWARE LAB
+              </span>
+            </div>
+            <h3 class="font-display font-semibold text-2xl text-reflective mb-3">Ember / Embermark</h3>
+            <p class="text-sm text-mutedText leading-relaxed mb-6">
+              Custom embedded hardware combining precision-machined hardwood enclosures, ambient telemetry, capacitive touch, and on-device camera-to-OCR audio synthesis.
+            </p>
+          </div>
+          <div class="pt-4 border-t border-white/[0.09] flex items-center justify-between font-mono text-[11px] text-subtleText">
+            <span>ESP32-S3 · CUSTOM PCB · CAD</span>
+            <span class="text-starlight">α1 IP // 06</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 05: INTERACTIVE 6-TIER ENGAGEMENT MODELS ==================== -->
+  <section id="engagement" class="py-20 sm:py-28 border-t border-white/[0.09]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-12">
+        <p class="font-mono text-xs tracking-[0.14em] text-electricBlue uppercase mb-3">
+          [ ENGAGEMENT MODELS // FLEXIBLE EXECUTION ]
+        </p>
+        <h2 class="font-display font-semibold text-3xl sm:text-5xl text-reflective mb-4">
+          Structured for Speed, Governance, and Scale.
+        </h2>
+        <p class="text-mutedText text-base sm:text-lg">
+          Select an engagement tier below to inspect concrete deliverables or launch a pre-configured technical briefing.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Tier Selector List -->
+        <div class="lg:col-span-5 space-y-2.5" id="engagementSelectorList">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Right Tier Detail Card -->
+        <div class="lg:col-span-7 md-card rounded-xl p-6 sm:p-8" id="engagementDetailCard">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 06: CLOSING CTA & FOOTER ==================== -->
+  <section class="py-20 sm:py-28 relative overflow-hidden border-t border-white/[0.09]">
+    <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_60%_50%_at_50%_100%,rgba(37,99,235,0.14)_0%,rgba(109,40,217,0.06)_55%,transparent_100%)]"></div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-white/[0.09] font-mono text-[11px] tracking-[0.14em] text-starlight uppercase mb-6">
+        <span class="w-1.5 h-1.5 rounded-full bg-auroraGreen"></span>
+        <span>ALPHASYSTEMS.IO // ARCHITECTURAL BRIEFING</span>
+      </div>
+
+      <h2 class="font-display font-semibold text-3xl sm:text-5xl lg:text-[54px] text-reflective leading-[1.08] mb-6">
+        Ready to Architect What Your Organization Is Missing?
+      </h2>
+
+      <p class="text-base sm:text-xl text-mutedText max-w-2xl mx-auto mb-9 leading-relaxed">
+        Whether you need an operational AI audit, a multi-agent enterprise platform, custom mobile/desktop software, or an edge IoT prototype—let’s map the architecture.
+      </p>
+
+      <button
+        onclick="openBriefingModal()"
+        class="font-mono text-xs tracking-[0.14em] uppercase px-8 py-4 rounded-full bg-reflective text-void font-semibold hover:bg-iceBlue transition-colors inline-flex items-center gap-3"
+      >
+        <span>Initiate Technical Briefing</span>
+        <span>→</span>
+      </button>
+    </div>
+  </section>
+
+  <footer class="border-t border-white/[0.09] bg-void py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-surface border border-white/[0.12] flex items-center justify-center font-display font-bold text-sm text-reflective">
+          α<span class="text-iceBlue">1</span>
+        </div>
+        <div>
+          <div class="font-display font-semibold text-sm tracking-wider text-reflective">
+            ALPHA SYSTEMS <span class="text-mutedText font-normal">· A Pritchard Company LLC Venture</span>
+          </div>
+          <div class="font-mono text-[11px] tracking-[0.14em] text-mutedText mt-0.5">
+            SILICON VALLEY, CA · ALPHASYSTEMS.IO
+          </div>
+        </div>
+      </div>
+
+      <div class="font-mono text-[11px] tracking-[0.12em] text-mutedText md:text-right">
+        <div>APPLIED AI, SOFTWARE &amp; HARDWARE ENGINEERING · ARCHITECTURE · INTELLIGENCE · RESEARCH · EDGE IOT</div>
+        <div class="mt-1 text-subtleText">© 2026 PRITCHARD COMPANY LLC. ALL RIGHTS RESERVED.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== TECHNICAL BRIEFING MODAL ==================== -->
+  <div id="briefingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-void/85 backdrop-blur-md">
+    <div class="bg-surface border border-white/[0.14] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+      <button
+        onclick="closeBriefingModal()"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full bg-void border border-white/[0.09] text-mutedText hover:text-reflective flex items-center justify-center font-mono text-sm"
+        aria-label="Close Modal"
+      >
+        ✕
+      </button>
+
+      <div id="briefingFormSection">
+        <div class="font-mono text-[11px] tracking-[0.14em] text-iceBlue uppercase mb-2">
+          [ α1 // TECHNICAL BRIEFING &amp; ARCHITECTURE INTAKE ]
+        </div>
+        <h3 class="font-display font-semibold text-2xl sm:text-3xl text-reflective mb-2">
+          Initiate Technical Briefing
+        </h3>
+        <p class="text-sm text-mutedText mb-6">
+          Configure your engagement scope below. A Principal Systems Architect will review your requirements and prepare an architectural roadmap.
+        </p>
+
+        <form onsubmit="handleBriefingSubmit(event)" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-mono text-[10px] tracking-[0.14em] text-mutedText uppercase mb-1.5">NAME / ROLE *</label>
+              <input
+                type="text"
+                id="briefName"
+                required
+                placeholder="Jordan Vance, CTO"
+                class="w-full px-3.5 py-2.5 rounded-lg bg-void border border-white/[0.09] focus:border-electricBlue focus:outline-none text-sm text-reflective"
+              />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] tracking-[0.14em] text-mutedText uppercase mb-1.5">WORK EMAIL *</label>
+              <input
+                type="email"
+                id="briefEmail"
+                required
+                placeholder="jordan@enterprise.com"
+                class="w-full px-3.5 py-2.5 rounded-lg bg-void border border-white/[0.09] focus:border-electricBlue focus:outline-none text-sm text-reflective"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] tracking-[0.14em] text-mutedText uppercase mb-1.5">ENGAGEMENT MODEL</label>
+            <select
+              id="briefModelSelect"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-void border border-white/[0.09] focus:border-electricBlue focus:outline-none text-sm text-reflective"
+            >
+              <option value="01. Diagnostic & Architecture Sprint">01. Diagnostic &amp; Architecture Sprint (2–4 Weeks)</option>
+              <option value="02. Turnkey Zero-to-One Build">02. Turnkey Zero-to-One Build (End-to-End Delivery)</option>
+              <option value="03. Forward-Deployed Engineering">03. Forward-Deployed Engineering (Embedded Architects)</option>
+              <option value="04. Vetted Talent Placement">04. Vetted Talent Placement &amp; Managed Delivery</option>
+              <option value="05. Co-Development & Venture Studio">05. Co-Development &amp; Venture Studio Partnership</option>
+              <option value="06. Production Evolution & Retainer">06. Production Evolution, Telemetry &amp; Retainer</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] tracking-[0.14em] text-mutedText uppercase mb-2">CAPABILITY SCOPE</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-void border border-white/[0.09] cursor-pointer hover:border-electricBlue/50">
+                <input type="checkbox" name="capScope" value="AI Strategy & Audits" checked class="accent-blue-500" />
+                <span>AI Strategy &amp; Operational Audits</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-void border border-white/[0.09] cursor-pointer hover:border-electricBlue/50">
+                <input type="checkbox" name="capScope" value="Multi-Agent Systems" class="accent-blue-500" />
+                <span>Multi-Agent Systems &amp; Graphs</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-void border border-white/[0.09] cursor-pointer hover:border-electricBlue/50">
+                <input type="checkbox" name="capScope" value="Enterprise Interconnection" class="accent-blue-500" />
+                <span>Enterprise Interconnection &amp; APIs</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-void border border-white/[0.09] cursor-pointer hover:border-electricBlue/50">
+                <input type="checkbox" name="capScope" value="Cross-Platform Apps" class="accent-blue-500" />
+                <span>Web, Mobile &amp; Desktop Apps</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-void border border-white/[0.09] cursor-pointer hover:border-electricBlue/50">
+                <input type="checkbox" name="capScope" value="Edge IoT & Hardware" class="accent-blue-500" />
+                <span>Edge IoT &amp; Hardware R&amp;D</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-void border border-white/[0.09] cursor-pointer hover:border-electricBlue/50">
+                <input type="checkbox" name="capScope" value="Talent & GTM Handoff" class="accent-blue-500" />
+                <span>Talent Placement &amp; GTM Handoff</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] tracking-[0.14em] text-mutedText uppercase mb-1.5">SYSTEM ARCHITECTURE OR OBJECTIVE *</label>
+            <textarea
+              id="briefObjective"
+              rows="3"
+              required
+              placeholder="Outline the platform, workflow, mobile/desktop application, or edge IoT system you are building..."
+              class="w-full px-3.5 py-2.5 rounded-lg bg-void border border-white/[0.09] focus:border-electricBlue focus:outline-none text-sm text-reflective"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full font-mono text-xs tracking-[0.14em] uppercase py-3.5 rounded-full bg-reflective text-void font-semibold hover:bg-iceBlue transition-colors"
+          >
+            Transmit Technical Briefing →
+          </button>
+        </form>
+      </div>
+
+      <!-- Confirmation View -->
+      <div id="briefingSuccessSection" class="hidden py-6 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-auroraGreen/15 border border-auroraGreen/40 text-auroraGreen flex items-center justify-center mx-auto text-xl">
+          ✓
+        </div>
+        <div class="font-mono text-xs tracking-[0.14em] text-iceBlue uppercase">
+          INTAKE LOGGED // ALPHASYSTEMS.IO
+        </div>
+        <h4 class="font-display font-semibold text-2xl text-reflective">
+          Technical Briefing Scheduled
+        </h4>
+        <div id="briefingReceipt" class="text-left p-4 rounded-lg bg-void border border-white/[0.09] font-mono text-xs text-mutedText space-y-1.5"></div>
+        <button
+          onclick="closeBriefingModal()"
+          class="font-mono text-xs tracking-[0.14em] uppercase px-6 py-2.5 rounded-full bg-surface border border-white/[0.14] hover:border-reflective text-reflective"
+        >
+          Return to Alpha Systems
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT: GENERATIVE LIGHT WAVES & INTERACTIVITY ==================== -->
+  <script>
+    // 1. FLOWING LIGHT WAVES & LUMINOUS ICE-BLUE / REFLECTIVE WHITE PARTICLE CANVAS (NO CIRCLES, NO ORANGE)
+    (function initLightWaveField() {
+      const canvas = document.getElementById('lightWaveCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let particles = [];
+      let time = 0;
+      const pointer = { x: -9999, y: -9999 };
+
+      function resizeCanvas() {
+        width = canvas.width = canvas.offsetWidth;
+        height = canvas.height = canvas.offsetHeight;
+        buildParticleClusters();
+      }
+
+      function buildParticleClusters() {
+        const count = Math.min(Math.floor((width * height) / 11000), 130);
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          const isSpecularWhite = Math.random() < 0.28;
+          const isDeepBlue = !isSpecularWhite && Math.random() < 0.45;
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            baseY: Math.random() * height,
+            speedX: 0.15 + Math.random() * 0.35,
+            phase: Math.random() * Math.PI * 2,
+            amplitude: 18 + Math.random() * 42,
+            size: isSpecularWhite ? 1.7 : 1.25,
+            color: isSpecularWhite ? '#FFFFFF' : isDeepBlue ? '#3B82F6' : '#38BDF8',
+            alpha: isSpecularWhite ? 0.85 : 0.65,
+          });
+        }
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = e.clientX - rect.left;
+        pointer.y = e.clientY - rect.top;
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function renderFrame() {
+        time += 0.008;
+        ctx.clearRect(0, 0, width, height);
+
+        // Draw Flowing Luminous Light Waves (Pure Wave Ribbons, Zero Circles)
+        const waveConfigs = [
+          { yRatio: 0.28, amp: 52, freq: 0.0022, speed: 1.0, color: 'rgba(56, 189, 248, 0.18)', width: 1.8 },
+          { yRatio: 0.34, amp: 68, freq: 0.0018, speed: 0.75, color: 'rgba(255, 255, 255, 0.13)', width: 1.2 },
+          { yRatio: 0.42, amp: 44, freq: 0.0028, speed: 1.25, color: 'rgba(59, 130, 246, 0.22)', width: 2.0 },
+          { yRatio: 0.22, amp: 36, freq: 0.0031, speed: 0.6, color: 'rgba(109, 40, 217, 0.12)', width: 1.4 },
+        ];
+
+        waveConfigs.forEach((w) => {
+          ctx.beginPath();
+          ctx.strokeStyle = w.color;
+          ctx.lineWidth = w.width;
+          for (let x = 0; x <= width; x += 14) {
+            const y =
+              height * w.yRatio +
+              Math.sin(x * w.freq + time * w.speed) * w.amp +
+              Math.cos(x * w.freq * 0.5 - time * 0.6) * (w.amp * 0.45);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+
+        // Update & Draw Ice-Blue + Reflective White Particle Clusters
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.speedX;
+          if (p.x > width + 10) p.x = -10;
+
+          const waveOffset = Math.sin(p.x * 0.003 + time + p.phase) * p.amplitude;
+          let targetY = p.baseY + waveOffset;
+
+          // Subtle cursor field deflection
+          const dx = pointer.x - p.x;
+          const dy = pointer.y - targetY;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 170) {
+            targetY -= (dy / (dist + 1)) * 18;
+          }
+          p.y = targetY;
+
+          // Connect nearby particles with faint specular/ice-blue filaments
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const ddx = p.x - p2.x;
+            const ddy = p.y - p2.y;
+            const d = Math.sqrt(ddx * ddx + ddy * ddy);
+            if (d < 115) {
+              ctx.beginPath();
+              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / 115) * 0.16})`;
+              ctx.lineWidth = 0.7;
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      renderFrame();
+    })();
+
+    // 2. TELEMETRY REQUEST PATH SWITCHER (Request -> Edge -> Origin Style)
+    const telemetryConfigs = {
+      edge: {
+        header: 'Request path — Edge IoT & Sensor Inference',
+        metric: '4.2 ms, 3 hops',
+        summary:
+          'On-device computer vision and quantized inference running locally on neural accelerators with encrypted asynchronous sync to cloud command systems.',
+        stack: 'C++ · PYTHON · NPU · ZERO-LATENCY',
+        nodes: [
+          { title: 'Edge Device', sub: 'Sensors & local NPU', pulse: false },
+          { title: 'Edge Runtime', sub: 'Inference & local cache', pulse: true },
+          { title: 'Origin Core', sub: 'Enterprise cloud & DB', pulse: false },
+        ],
+      },
+      agents: {
+        header: 'Request path — Stateful Multi-Agent Orchestration',
+        metric: '290 ms, 3 hops',
+        summary:
+          'Planner and executor agents coordinate across internal APIs with deterministic schema validation, evaluation harnesses, and human-in-the-loop escalation.',
+        stack: 'STATE MACHINES · TOOL-CALLING · GUARDRAILS',
+        nodes: [
+          { title: 'Operator Request', sub: 'Copilot or event trigger', pulse: false },
+          { title: 'Agent Router', sub: 'Orchestration & guardrails', pulse: true },
+          { title: 'Enterprise State', sub: 'Verified API execution', pulse: false },
+        ],
+      },
+      enterprise: {
+        header: 'Request path — Enterprise API & Legacy Interconnection',
+        metric: '24 ms, 3 hops',
+        summary:
+          'Unified middleware and bidirectional REST/gRPC/FHIR connectors linking isolated ERPs, EHRs, and SQL databases into a single AI-addressable nervous system.',
+        stack: 'REST · GRAPHQL · gRPC · HL7 FHIR',
+        nodes: [
+          { title: 'Client Surface', sub: 'Web · iOS/Android · Desktop', pulse: false },
+          { title: 'Unified Gateway', sub: 'Auth, routing & transforms', pulse: true },
+          { title: 'Legacy & Cloud DB', sub: 'ERP · EHR · SQL Silos', pulse: false },
+        ],
+      },
+    };
+
+    function setTelemetryMode(mode) {
+      const cfg = telemetryConfigs[mode];
+      if (!cfg) return;
+
+      document.querySelectorAll('.tmode-btn').forEach((btn) => {
+        const active = btn.dataset.tmode === mode;
+        btn.className = active
+          ? 'tmode-btn font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1.5 rounded-full bg-reflective text-void font-semibold transition-colors'
+          : 'tmode-btn font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1.5 rounded-full bg-void text-mutedText border border-white/[0.09] hover:text-reflective transition-colors';
+      });
+
+      document.getElementById('pathHeaderTitle').textContent = cfg.header;
+      document.getElementById('pathMetricBadge').textContent = cfg.metric;
+      document.getElementById('pathSummaryText').textContent = cfg.summary;
+      document.getElementById('pathStackTag').textContent = cfg.stack;
+
+      document.getElementById('telemetryNodesRow').innerHTML = cfg.nodes
+        .map(
+          (node) => `
+          <div class="flex flex-col items-center text-center">
+            <div class="w-4 h-4 rounded-full bg-reflective ${node.pulse ? 'white-node-pulse' : 'white-node-glow'} mb-4"></div>
+            <div class="font-display font-semibold text-base sm:text-lg text-reflective">${node.title}</div>
+            <div class="text-xs sm:text-sm text-mutedText mt-0.5">${node.sub}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // 3. SIX-PILLAR CAPABILITIES GRID & FILTERING
+    const capabilitiesList = [
+      {
+        num: '01',
+        group: 'advisory',
+        eyebrow: 'AI STRATEGY, AUDITS & TECHNICAL ADVISORY',
+        title: 'Diagnose What’s Missing. Architect What’s Next.',
+        body: 'Deep-dive operational and technical audits that identify high-ROI AI opportunities, prevent wasted R&D spend, and keep leadership ahead of the curve.',
+        items: [
+          'AI Readiness & Operational Gap Audits',
+          'System Architecture Blueprints & Stack Selection',
+          'Fractional Principal Architect & CTO Leadership',
+          'SAM.gov & Government Contractor Technical Advisory',
+        ],
+      },
+      {
+        num: '02',
+        group: 'ai',
+        eyebrow: 'MULTI-AGENT SYSTEMS & APPLIED INTELLIGENCE',
+        title: 'Stateful Agents, Context Graphs & Governed AI',
+        body: 'Beyond basic chatbots—we architect stateful multi-agent orchestration, deterministic tool-calling, custom help workforces, and production evaluation harnesses.',
+        items: [
+          'Planner/Executor Multi-Agent Orchestration',
+          'Custom Help, Triage & Conversational Workforce Agents',
+          'Semantic Context Layers, Hybrid RAG & Knowledge Graphs',
+          'Evaluation Harnesses, Guardrails & Drift Monitoring',
+        ],
+      },
+      {
+        num: '03',
+        group: 'software',
+        eyebrow: 'ENTERPRISE INTERCONNECTION & API ENGINEERING',
+        title: 'Wiring Fragmented Systems into One Nervous System',
+        body: 'Custom REST, GraphQL, and gRPC APIs, real-time data pipelines, and enterprise middleware that bridge isolated CRMs, ERPs, EHRs, and legacy SQL databases.',
+        items: [
+          'Enterprise System Interconnection & Middleware',
+          'Custom REST, GraphQL, gRPC & Webhook Pipelines',
+          'Legacy SQL & Monolithic Software AI Enablement',
+          'Real-Time ETL/ELT & Multi-Source Data Unification',
+        ],
+      },
+      {
+        num: '04',
+        group: 'software',
+        eyebrow: 'CROSS-PLATFORM APPLICATIONS & CUSTOM PROGRAMS',
+        title: 'Web, Mobile, Desktop & Polyglot Software Engineering',
+        body: 'Full-lifecycle product engineering across multi-tenant web platforms, native iOS/Android mobile apps, desktop software, and bespoke custom programs.',
+        items: [
+          'Multi-Tenant Web Platforms & Operator Command Centers',
+          'Native iOS & Android Mobile Applications (Audio, Media, Field)',
+          'Desktop Applications, Daemons & Custom CLI Utilities',
+          'Polyglot Engineering (Python, C++, TS, Swift, Kotlin, Rust, Go, C#)',
+        ],
+      },
+      {
+        num: '05',
+        group: 'hardware',
+        eyebrow: 'EDGE IOT, EMBEDDED AI & HARDWARE R&D',
+        title: 'Intelligence from the Cloud to the Physical Edge',
+        body: 'Quantized computer vision, audio inference, and embedded firmware on NPUs and microcontrollers—from CAD/PCB prototyping to field deployment.',
+        items: [
+          'Quantized Edge AI & Computer Vision Deployment',
+          'Embedded C++/Python Firmware & Sensor Telemetry',
+          'Zero-to-One Physical-Digital CAD, PCB & Enclosure Prototyping',
+          'Skunkworks Venture Incubation & First-Principles R&D',
+        ],
+      },
+      {
+        num: '06',
+        group: 'advisory',
+        eyebrow: 'TALENT PLACEMENT & GO-TO-MARKET HANDOFF',
+        title: 'Dedicated Engineering Teams & Symbiotic Growth',
+        body: 'Scale execution rapidly by placing vetted engineers directly into your team under Alpha Systems governance, plus seamless go-to-market handoff.',
+        items: [
+          'Technically Vetted AI, Full-Stack & Embedded Engineer Placement',
+          'Managed End-to-End Sprint & Project Delivery Oversight',
+          'Symbiotic Handoff to Dedicated Marketing & Growth Division',
+          'Post-Launch Positioning & Customer Acquisition Alignment',
+        ],
+      },
+    ];
+
+    function filterCapabilities(group) {
+      document.querySelectorAll('.cap-tab').forEach((tab) => {
+        const active = tab.dataset.cap === group;
+        tab.className = active
+          ? 'cap-tab font-mono text-[11px] tracking-[0.14em] uppercase px-4 py-2 rounded-full bg-reflective text-void font-semibold transition-colors'
+          : 'cap-tab font-mono text-[11px] tracking-[0.14em] uppercase px-4 py-2 rounded-full bg-surface text-mutedText border border-white/[0.09] hover:text-reflective transition-colors';
+      });
+
+      const items = group === 'all' ? capabilitiesList : capabilitiesList.filter((c) => c.group === group);
+      document.getElementById('capabilitiesGrid').innerHTML = items
+        .map(
+          (c) => `
+          <div class="md-card rounded-xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] tracking-[0.14em] text-iceBlue uppercase mb-3">
+                ${c.num} // ${c.eyebrow}
+              </div>
+              <h3 class="font-display font-semibold text-xl sm:text-2xl text-reflective mb-3 leading-snug">
+                ${c.title}
+              </h3>
+              <p class="text-sm text-mutedText leading-relaxed mb-5">
+                ${c.body}
+              </p>
+            </div>
+            <div class="pt-4 border-t border-white/[0.09]">
+              <div class="font-mono text-[10px] tracking-[0.14em] text-subtleText uppercase mb-2.5">
+                DELIVERABLES
+              </div>
+              <ul class="space-y-1.5 text-xs text-starlight/85">
+                ${c.items
+                  .map(
+                    (li) => `
+                    <li class="flex items-start gap-2">
+                      <span class="text-electricBlue mt-0.5">›</span>
+                      <span>${li}</span>
+                    </li>
+                  `
+                  )
+                  .join('')}
+              </ul>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // 4. INTERACTIVE 6-TIER ENGAGEMENT SELECTOR
+    const engagementTiers = [
+      {
+        id: '01. Diagnostic & Architecture Sprint',
+        code: 'TIER 01 // 2–4 WEEKS',
+        title: '01. Diagnostic & Architecture Sprint',
+        fit: 'Fixed-scope technical audit, gap analysis, system architecture blueprint, and ROI roadmap before major engineering commitment.',
+        bullets: [
+          'Complete audit of existing software, data silos, and operational bottlenecks',
+          'End-to-end system architecture schematic & stack recommendation',
+          'Prioritized execution roadmap with security, compliance & ROI modeling',
+        ],
+      },
+      {
+        id: '02. Turnkey Zero-to-One Build',
+        code: 'TIER 02 // END-TO-END',
+        title: '02. Turnkey Zero-to-One Build',
+        fit: 'End-to-end product design, project management, AI/software/hardware engineering, and production deployment led directly by Alpha Systems.',
+        bullets: [
+          'Full lifecycle ownership from blank-slate architecture to live production',
+          'Multi-agent AI, web/mobile/desktop apps, APIs, and edge IoT prototyping',
+          'Hardened cloud/edge deployment, observability & operator documentation',
+        ],
+      },
+      {
+        id: '03. Forward-Deployed Engineering',
+        code: 'TIER 03 // EMBEDDED',
+        title: '03. Forward-Deployed Engineering',
+        fit: 'Principal architects embed directly alongside your internal developers to unblock complex AI, API, or edge bottlenecks.',
+        bullets: [
+          'Hands-on senior architectural leadership inside your existing sprints',
+          'Rapid delivery of critical-path agentic pipelines, APIs & edge models',
+          'Codebase hardening and engineering standards transfer to internal staff',
+        ],
+      },
+      {
+        id: '04. Vetted Talent Placement',
+        code: 'TIER 04 // TEAM SCALING',
+        title: '04. Vetted Talent Placement',
+        fit: 'We source, technically vet, and place specialized engineers into your organization with optional Alpha Systems architectural governance.',
+        bullets: [
+          'Deep technical vetting across AI, full-stack, mobile & embedded systems',
+          'Direct team placement or managed pod execution under Alpha Systems',
+          'Eliminates blind technical hiring while maintaining architectural rigor',
+        ],
+      },
+      {
+        id: '05. Co-Development & Venture Studio',
+        code: 'TIER 05 // VENTURE ALIGNMENT',
+        title: '05. Co-Development & Venture Studio',
+        fit: 'Hybrid fee-plus-equity partnerships co-building new platforms with domain leaders and connecting them to our growth division.',
+        bullets: [
+          'Zero-to-one platform architecture & build with aligned venture upside',
+          'Built for founders, associations, and enterprises with market distribution',
+          'Direct handoff to our symbiotic marketing & growth partner outfit',
+        ],
+      },
+      {
+        id: '06. Production Evolution & Retainer',
+        code: 'TIER 06 // CONTINUOUS SCALE',
+        title: '06. Production Evolution & Retainer',
+        fit: 'Ongoing telemetry monitoring, model/agent tuning, infrastructure scaling, and continuous AI opportunity advisory.',
+        bullets: [
+          'Continuous evaluation harness monitoring, drift detection & tuning',
+          'Iterative feature expansion across web, mobile, desktop & edge nodes',
+          'Ongoing Principal Architect advisory so your systems never fall behind',
+        ],
+      },
+    ];
+
+    function renderEngagementTier(index) {
+      const tier = engagementTiers[index];
+      document.getElementById('engagementSelectorList').innerHTML = engagementTiers
+        .map(
+          (item, i) => `
+          <button
+            onclick="renderEngagementTier(${i})"
+            class="w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between ${
+              i === index
+                ? 'bg-surface border-electricBlue text-reflective'
+                : 'bg-surface/50 border-white/[0.09] text-mutedText hover:border-white/[0.2] hover:text-reflective'
+            }"
+          >
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.14em] ${i === index ? 'text-iceBlue' : 'text-subtleText'} block">
+                ${item.code}
+              </span>
+              <span class="font-display font-medium text-base">${item.title}</span>
+            </div>
+            <span class="font-mono text-xs ${i === index ? 'text-reflective' : 'text-subtleText'}">→</span>
+          </button>
+        `
+        )
+        .join('');
+
+      document.getElementById('engagementDetailCard').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="font-mono text-xs tracking-[0.14em] text-iceBlue uppercase">${tier.code}</span>
+          <span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] px-3 py-1 rounded-full bg-void border border-white/[0.09] text-starlight">
+            <span class="w-1.5 h-1.5 rounded-full bg-auroraGreen"></span>
+            AVAILABLE FOR INTAKE
+          </span>
+        </div>
+        <h3 class="font-display font-semibold text-2xl sm:text-3xl text-reflective mb-4">${tier.title}</h3>
+        <div class="mb-6">
+          <div class="font-mono text-[10px] tracking-[0.14em] text-subtleText uppercase mb-1.5">SCOPE &amp; IDEAL FIT</div>
+          <p class="text-sm sm:text-base text-mutedText leading-relaxed">${tier.fit}</p>
+        </div>
+        <div class="mb-8">
+          <div class="font-mono text-[10px] tracking-[0.14em] text-subtleText uppercase mb-3">KEY DELIVERABLES</div>
+          <ul class="space-y-2.5 text-sm text-starlight/90">
+            ${tier.bullets
+              .map(
+                (b) => `
+                <li class="flex items-start gap-2.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-electricBlue mt-2 shrink-0"></span>
+                  <span>${b}</span>
+                </li>
+              `
+              )
+              .join('')}
+          </ul>
+        </div>
+        <button
+          onclick="openBriefingModal('${tier.id}')"
+          class="font-mono text-xs tracking-[0.14em] uppercase px-6 py-3.5 rounded-full bg-reflective text-void font-semibold hover:bg-iceBlue transition-colors inline-flex items-center gap-2"
+        >
+          <span>Select This Engagement</span>
+          <span>→</span>
+        </button>
+      `;
+    }
+
+    // 5. MODAL & MOBILE NAVIGATION HANDLERS
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    function openBriefingModal(preselectedTier) {
+      const modal = document.getElementById('briefingModal');
+      document.getElementById('briefingFormSection').classList.remove('hidden');
+      document.getElementById('briefingSuccessSection').classList.add('hidden');
+      if (preselectedTier) {
+        document.getElementById('briefModelSelect').value = preselectedTier;
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBriefingModal() {
+      const modal = document.getElementById('briefingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleBriefingSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('briefName').value;
+      const email = document.getElementById('briefEmail').value;
+      const model = document.getElementById('briefModelSelect').value;
+      const objective = document.getElementById('briefObjective').value;
+      const scopes = Array.from(document.querySelectorAll('input[name="capScope"]:checked')).map((el) => el.value);
+
+      document.getElementById('briefingReceipt').innerHTML = `
+        <div><span class="text-reflective">CONTACT:</span> ${name} (${email})</div>
+        <div><span class="text-reflective">ENGAGEMENT:</span> ${model}</div>
+        <div><span class="text-reflective">CAPABILITIES:</span> ${scopes.length ? scopes.join(', ') : 'Full-Spectrum Architecture'}</div>
+        <div><span class="text-reflective">OBJECTIVE:</span> ${objective}</div>
+      `;
+
+      document.getElementById('briefingFormSection').classList.add('hidden');
+      document.getElementById('briefingSuccessSection').classList.remove('hidden');
+    }
+
+    // Initialize interactive modules on load
+    window.addEventListener('DOMContentLoaded', () => {
+      setTelemetryMode('edge');
+      filterCapabilities('all');
+      renderEngagementTier(0);
+    });
+  </script>
+</body>
+</html>

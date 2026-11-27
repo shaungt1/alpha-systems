@@ -1,0 +1,54 @@
+/* Alpha Systems Project Builder — proposed v1.0 design tokens.
+   Website base tokens retained; no solar-orange interface accents. */
+:root {
+  --bg-void: #06080C;
+  --bg-surface: #0C1017;
+  --bg-surface-hover: #111722;
+  --studio-canvas: #050709;
+  --studio-panel: #121417;
+  --studio-inset: #090C10;
+  --studio-selected: #10262F;
+  --studio-ai: #10212B;
+  --studio-divider: #2B3038;
+  --border-hairline: rgba(255,255,255,.09);
+  --border-hover: rgba(56,189,248,.35);
+  --border-selected: #00A3B8;
+  --ink-primary: #F8FAFC;
+  --ink-reflective: #FFFFFF;
+  --ink-secondary: #94A3B8;
+  --ink-muted: #AEB8C3;
+  --ink-subtle: #64748B;
+  --accent-blue: #3B82F6;
+  --accent-blue-deep: #2563EB;
+  --accent-ice: #38BDF8;
+  --accent-cyan: #00E5FF;
+  --accent-teal: #00A3B8;
+  --accent-deep-teal: #087E96;
+  --accent-green: #10B981;
+  --accent-violet: #6D28D9;
+  --status-error: #FCA5A5;
+  --status-error-surface: #31191E;
+  --primary-bg: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-ink: #FFFFFF;
+  --focus-ring: #38BDF8;
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px;
+  --space-4: 16px; --space-5: 20px; --space-6: 24px;
+  --space-8: 32px; --space-12: 48px; --space-16: 64px;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --motion-fast: 120ms; --motion-control: 180ms;
+  --motion-exit: 140ms; --motion-enter: 260ms;
+  --motion-layout: 320ms; --motion-beam: 2400ms;
+  --ease-enter: cubic-bezier(.2,.8,.2,1);
+  --ease-exit: cubic-bezier(.4,0,1,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0ms; --motion-control: 0ms; --motion-exit: 0ms;
+    --motion-enter: 0ms; --motion-layout: 0ms; --motion-beam: 0ms; }
+}
