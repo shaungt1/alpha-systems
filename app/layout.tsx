@@ -1,29 +1,26 @@
-import { Geist, Geist_Mono, Inter } from "next/font/google"
-
+import type { Metadata } from "next"
+import { SiteFooter, SiteHeader } from "@/components/site-shell"
+import { brand } from "@/lib/site"
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import "./alpha.css"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+export const metadata: Metadata = {
+  metadataBase: new URL(brand.url),
+  title: { default: "Alpha Systems | Applied AI & Systems Engineering", template: "%s | Alpha Systems" },
+  description: brand.description,
+  applicationName: brand.name,
+  icons: { icon: "/alpha-one.svg", shortcut: "/alpha-one.svg" },
+  openGraph: { type: "website", siteName: brand.name, description: brand.description },
+}
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
-    >
+    <html lang="en" className="dark">
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <SiteHeader />
+        <main id="main-content">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   )
