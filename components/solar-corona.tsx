@@ -11,7 +11,11 @@ void main() {
 }`
 
 const fragment = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec2 vUv;
 uniform sampler2D uImage;
 uniform vec2 uCrop;
@@ -33,27 +37,45 @@ float blue(vec2 p) {
 }
 void main() {
   vec2 p = uOffset + vUv * uCrop;
-  float t = uTime * .7;
-  vec2 direction = vec2(-.47, -.91);
-  float band = 1.0 - smoothstep(.13, .36, abs(p.y - (1.49 - 1.29*p.x)));
-  float region = smoothstep(.32, .59, p.x) * band;
-  float turbulence = noise(p*vec2(17., 23.) - direction*t)
-    + .48*noise(p*vec2(38., 47.) + vec2(-t*.26,t*.68));
-  float displacement = (.009 + .026*turbulence) * uStrength;
+  float t = uTime;
+  float crest = 1.49 - 1.29*p.x;
+  float band = 1.0 - smoothstep(.15, .49, abs(p.y - crest));
+  float region = smoothstep(.37, .62, p.x) * band;
+  vec2 outward = normalize(vec2(-.52 + .22*(p.x-.65), -.83));
+  vec2 tangent = vec2(-outward.y, outward.x);
+  float across = dot(p, tangent);
+  float height = dot(p, outward);
+  float flow = noise(vec2(across*27., height*8.5-t*.47));
+  float shear = noise(vec2(across*57.+flow*2.4, height*14.-t*.83));
+  float displacement = (.004 + .022*flow) * uStrength;
   float base = blue(p);
-  float shifted = blue(p - direction*displacement + vec2((turbulence-.67)*.013, 0.));
-  float filaments = max(0., shifted - base*.72);
-  float creep = blue(p - direction * (displacement*2.05 + .013))
-    * smoothstep(.62, 1.29, turbulence) * (1.0 - smoothstep(.29,.76,base));
-  float sweep = pow(.5 + .5*sin(13.0*p.x + 5.0*p.y - t*1.6 + turbulence*2.3), 5.0);
-  float edge = smoothstep(.39,.83,base);
-  float heat = (filaments * (.29 + .42*turbulence) + creep*.43 + edge*sweep*.17)
-    * region * uStrength;
-  vec3 plasma = mix(vec3(.025,.35,.95), vec3(.64,.93,1.), smoothstep(.16,.74,shifted));
-  gl_FragColor = vec4(plasma, min(.64, heat));
+  float shifted = blue(p - outward*displacement + tangent*(shear-.5)*.016);
+  float filaments = max(0., shifted - base*.75);
+
+  // Borrow the photograph's bright filaments and delay each moving
+  // packet by distance from the rim so that the bursts lift outward.
+  float jets = 0.;
+  float colorCore = 0.;
+  for (int i = 1; i <= 4; i++) {
+    float step = float(i);
+    float reach = step * (.018 + .015*uStrength);
+    vec2 root = p - outward*reach + tangent*(flow-.5)*reach*.30;
+    float light = blue(root);
+    float fineRidge = max(0., light - .70*blue(root + tangent*.010));
+    float packet = pow(.5 + .5*sin(across*52.0 + t*2.4 - reach*35.0 + flow*3.0), 5.0);
+    float strand = smoothstep(.48, .87, shear + .12*flow);
+    float exhaust = (fineRidge*.76 + smoothstep(.48,.98,light)*.28)
+      * packet * strand * (1.16-step*.17);
+    jets += exhaust;
+    colorCore = max(colorCore, fineRidge * packet);
+  }
+  float glint = smoothstep(.39,.90,base) * pow(.5+.5*sin(across*26.-t*1.7+flow), 7.) * .125;
+  float heat = (filaments * (.23 + shear*.20) + jets*.87 + glint) * region * uStrength;
+  vec3 plasma = mix(vec3(.025,.41,1.), vec3(.71,.97,1.), clamp(colorCore*.95+shifted*.55,0.,1.));
+  gl_FragColor = vec4(plasma, min(.62, heat));
 }`
 
-const strengths = { Still: 0, Subtle: 0.78, Vivid: 1.45 } as const
+const strengths = { Still: 0, Subtle: 1.0, Vivid: 1.52 } as const
 type MotionLevel = keyof typeof strengths
 
 function shader(gl: WebGLRenderingContext, type: number, source: string) {

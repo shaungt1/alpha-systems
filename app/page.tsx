@@ -1,18 +1,34 @@
 import Link from "next/link"
 import type { Metadata } from "next"
-import { AppWindow, BrainCircuit, Cable, Cpu, FlaskConical, Layers3, Network, ScanLine, Workflow } from "lucide-react"
+import { AppWindow, BrainCircuit, Cable, Cpu, FlaskConical, Layers3, Network, RadioTower, ScanLine, Workflow } from "lucide-react"
 import { Architecture } from "@/components/architecture"
 import { BrandMark } from "@/components/site-shell"
 import { Reveal } from "@/components/reveal"
 import { SolarCorona } from "@/components/solar-corona"
 import { FieldParallax } from "@/components/field-parallax"
+import { HeroHeadline } from "@/components/hero-headline"
+import { EngineeringTrajectory, FooterTrajectory, MissionSchematic } from "@/components/home-schematics"
+import { BlueprintShowcase } from "@/components/blueprint-showcase"
 
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/", images: [{ url: "/corona.webp", width: 1672, height: 941, alt: "Electric-blue plasma at the edge of a dark corona" }] } }
 
 const focus = [
   { icon: BrainCircuit, title: "Agentic AI", description: "Connect models, tools, and business workflows with human oversight where it matters.", href: "/services#agents", visual: "inference" },
-  { icon: AppWindow, title: "Full-stack software", description: "Build the web, mobile, and desktop applications people use to get work done.", href: "/services#software", visual: "stack" },
+  { icon: AppWindow, title: "Full-Stack Software", description: "Build the web, mobile, and desktop applications people use to get work done.", href: "/services#software", visual: "stack" },
   { icon: Cpu, title: "Edge AI & IoT", description: "Bring computer vision and intelligence to the devices closest to the work.", href: "/services#edge", visual: "chip" },
+] as const
+
+const disciplines = [
+  { icon: Layers3, title: "Products & Solutions", description: "Intelligent platforms, private AI, and connected hardware.", href: "/solutions" },
+  { icon: FlaskConical, title: "Applied Research", description: "Model evaluation, feasibility testing, and experimental prototypes.", href: "/research" },
+  { icon: ScanLine, title: "Projects & Case Studies", description: "Explore how we approach systems integration, agents, and on-device intelligence.", href: "/projects" },
+  { icon: Cable, title: "Enterprise Integration", description: "Link existing tools, data, and business processes through stable API boundaries.", href: "/services#integration" },
+  { icon: Cpu, title: "Embedded Systems", description: "Build firmware, sensor interfaces, and compact models for constrained devices.", href: "/services#edge" },
+  { icon: Network, title: "Systems Architecture", description: "Define the interfaces, decisions, and dependencies that hold a complex system together.", href: "/services#advisory" },
+] as const
+
+const markers = [
+  ["Architecture", Network], ["Applied Intelligence", BrainCircuit], ["Research & Development", FlaskConical], ["Edge IoT", RadioTower],
 ] as const
 
 export default function Home() {
@@ -22,21 +38,22 @@ export default function Home() {
         <SolarCorona />
         <div className="hero-shading" aria-hidden="true" />
         <div className="shell hero-inner">
-          <div className="hero-lockup"><BrandMark size={77} /><div><strong>ALPHA SYSTEMS</strong><span>Applied AI · Software · Hardware</span></div></div>
-          <h1>Intelligence,<br /><em>engineered.</em></h1>
-          <p>We connect AI to the way your business works, then design and build the software, platforms, and edge systems that put it to use.</p>
-          <div className="actions"><Link className="action primary" href="/project-builder"><Workflow size={18} /> Build a project</Link><Link className="action outline" href="/services">Explore capabilities</Link></div>
+          <div className="hero-lockup"><BrandMark size={77} /><div><strong>ALPHA SYSTEMS</strong><span>Applied AI and Advanced Software Engineering</span></div></div>
+          <HeroHeadline />
+          <p>We are an AI-first technology company specializing in custom software engineering, artificial intelligence, systems architecture, and technology research and development. From enterprise AI integration, custom models, and cross-platform applications to computer vision, IoT, and edge computing, we turn complex challenges and ambitious ideas into real-world technology solutions.</p>
+          <div className="actions"><Link className="action primary" href="/project-builder"><Workflow size={18} /> Build a Project</Link><Link className="action outline" href="/services">Explore Capabilities</Link></div>
         </div>
-        <div className="hero-band"><div className="shell"><span>Architecture</span><span>Applied intelligence</span><span>Research & development</span><span>Edge IoT</span></div></div>
+        <div className="hero-band"><div className="shell">{markers.map(([label, Icon]) => <span key={label}><Icon size={15} aria-hidden="true" />{label}</span>)}</div></div>
       </section>
 
-      <section className="shell section" id="architecture">
-        <Reveal className="section-heading split-heading"><div><p className="eyebrow">Systems in practice</p><h2>See how the pieces connect.</h2></div><p>Explore the paths we design, from a single workflow to an interconnected platform.</p></Reveal>
+      <section className="shell home-shell section" id="architecture">
+        <Reveal className="section-heading split-heading"><div><p className="eyebrow">Systems in Practice</p><h2>See How the Pieces Connect.</h2></div><p>Choose a workflow, then select a checkpoint to see what happens there.</p></Reveal>
         <Reveal><Architecture /></Reveal>
       </section>
 
-      <section className="shell section section-topline" id="capabilities">
-        <Reveal className="section-heading split-heading"><div><p className="eyebrow">Engineering capabilities</p><h2>From idea to operation.</h2></div><Link className="action outline" href="/services">See all services</Link></Reveal>
+      <section className="shell home-shell section section-topline" id="capabilities">
+        <Reveal className="section-heading split-heading"><div><p className="eyebrow">Engineering Capabilities</p><h2>From Idea to Operation.</h2></div><Link className="action outline" href="/services">See All Services</Link></Reveal>
+        <EngineeringTrajectory />
         <div className="focus-grid">
           {focus.map(({ icon: Icon, title, description, href, visual }, index) => (
             <Reveal key={title} className="focus-tile" delay={index * .07}><Link href={href} className="glass focus-card">
@@ -45,30 +62,30 @@ export default function Home() {
             </Link></Reveal>
           ))}
         </div>
-        <Reveal className="compact-grid"><Link href="/services#integration"><Cable /> Enterprise integration</Link><Link href="/research"><FlaskConical /> Research & prototyping</Link><Link href="/solutions"><Layers3 /> Products & solutions</Link></Reveal>
       </section>
 
       <FieldParallax />
 
-      <section className="shell section section-topline">
+      <section className="shell home-shell section mission-section">
         <Reveal className="mission-panel glass">
-          <div><p className="eyebrow">Our mission</p><h2>Help businesses put AI to work.</h2><p>Alpha Systems is an AI engineering consultancy and forward-deployed R&amp;D firm. We help teams find the right opportunity, connect the systems they already have, and build what they need to move forward.</p><Link className="action outline" href="/about">About Alpha Systems</Link></div>
-          <div className="mission-art" aria-hidden="true"><span /><span /><span /><Network size={58} strokeWidth={1} /></div>
+          <div><p className="eyebrow">Our Mission</p><h2>Help Businesses Put AI to Work.</h2><p>Alpha Systems is an AI engineering consultancy and forward-deployed R&amp;D firm. We help teams find the right opportunity, connect the systems they already have, and build what they need to move forward.</p><Link className="action outline" href="/about">About Alpha Systems</Link></div>
+          <MissionSchematic />
         </Reveal>
       </section>
 
-      <section className="shell section section-topline">
-        <Reveal className="section-heading split-heading"><div><p className="eyebrow">Explore the work</p><h2>Built across disciplines.</h2></div><p>See our platform and solution portfolio, or explore the engineering methods behind it.</p></Reveal>
-        <Reveal className="card-grid trio">
-          <Link className="glass content-card" href="/solutions"><Layers3 /><h3>Products & solutions</h3><p>Intelligent platforms, private AI, and connected hardware.</p></Link>
-          <Link className="glass content-card" href="/research"><FlaskConical /><h3>Applied research</h3><p>Model evaluation, feasibility testing, and prototypes.</p></Link>
-          <Link className="glass content-card" href="/projects"><ScanLine /><h3>Projects & case studies</h3><p>Discuss relevant engineering examples with our team.</p></Link>
-        </Reveal>
+      <section className="disciplines-section">
+        <div className="shell home-shell section">
+          <Reveal className="section-heading split-heading"><div><p className="eyebrow">Explore the Work</p><h2>Built Across Disciplines.</h2></div><p>Explore our platforms, engineering methods, and examples of how the work comes together.</p></Reveal>
+          <div className="card-grid trio discipline-grid">
+            {disciplines.map(({ icon: Icon, title, description, href }, index) => <Reveal key={title} delay={(index % 3) * .07}>
+              <Link className="glass content-card discipline-card" href={href}><div><Icon size={22} /></div><h3>{title}</h3><p>{description}</p></Link>
+            </Reveal>)}
+          </div>
+        </div>
       </section>
 
-      <section className="shell section last-section">
-        <Reveal className="cta-panel glass"><p className="eyebrow">α1 Project Builder</p><h2>Give your idea a blueprint.</h2><p>Choose a direction, map the pieces, and take a preliminary plan into your first engineering conversation.</p><div className="actions"><Link className="action primary" href="/project-builder">Start building</Link><Link className="action outline" href="/contact">Talk to us</Link></div></Reveal>
-      </section>
+      <BlueprintShowcase mark={<BrandMark size={46} />} />
+      <FooterTrajectory />
     </>
   )
 }

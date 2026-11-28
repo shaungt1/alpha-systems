@@ -3,6 +3,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-shell"
 import { brand } from "@/lib/site"
 import "./globals.css"
 import "./alpha.css"
+import "./home.css"
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.url),
