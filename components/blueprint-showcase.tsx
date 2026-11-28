@@ -33,7 +33,7 @@ function Tread({ x, y, rx, ry }: { x: number; y: number; rx: number; ry: number 
 
 function RoverSchematic({ stage }: { stage: number }) {
   return <svg className="rover-drawing" viewBox="0 0 550 300" role="img" aria-labelledby="schematic-title schematic-desc">
-    <title id="schematic-title">Conceptual Alpha Systems Rover Schematic</title>
+    <title id="schematic-title">Conceptual Edge IoT Field Device Schematic</title>
     <desc id="schematic-desc">The stereo camera mast, wheeled chassis, on-device compute unit, and telemetry antenna assemble as you step through the blueprint.</desc>
     <g className="sketch-guide"><path d="M21 20h24 m-24 0v24 M529 20h-24 m24 0v24 M21 280h24 m-24 0v-24 M529 280h-24 m24 0v-24 M60 246H486 M74 52V260 M476 52V260 M120 270H460 M120 261v17 M460 261v17 M270 240v12 M295 240v12" /><ellipse cx="300" cy="237" rx="208" ry="26" /></g>
     <g className="sketch-part sketch-drive" data-assembled={stage >= 2}>
@@ -92,7 +92,7 @@ export function BlueprintShowcase({ mark }: { mark: ReactNode }) {
         <div className="actions"><Link className="action primary" href="/project-builder">Start Building</Link><Link className="action outline" href="/contact">Talk to Us</Link></div>
       </Reveal>
       <div className="blueprint-console" ref={viewport}>
-        <div className="blueprint-console-head"><div><span className="example-label">Concept Study</span><h3>Autonomous Survey Rover</h3></div>
+        <div className="blueprint-console-head"><div><span className="example-label">Concept Study</span><h3>Edge IoT Field Device</h3></div>
           <button type="button" className="quiet-button motion-toggle blueprint-replay" onClick={() => {
             setStage(0); setManual(false); setRun((value) => value + 1)
           }}><RotateCcw size={15} /> Replay Assembly</button>

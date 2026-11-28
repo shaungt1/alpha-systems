@@ -2,10 +2,20 @@
 
 import { useState, type CSSProperties } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { AppWindow, BrainCircuit, Cable, ChartNoAxesColumn, CheckCheck, ClipboardCheck, Cpu, Database, FlaskConical, Layers, Network, Radio, ScanLine, ShieldCheck, Workflow, Wrench, type LucideIcon } from "lucide-react"
+import { AppWindow, BrainCircuit, Cable, ChartNoAxesColumn, CheckCheck, ClipboardCheck, Cpu, Database, FlaskConical, Layers, MessageSquareText, Network, Radio, ScanLine, ShieldCheck, Workflow, Wrench, type LucideIcon } from "lucide-react"
 
 type Step = readonly [LucideIcon, string, string]
-type Route = { label: string; title: string; heights: readonly number[]; steps: readonly Step[]; alternate?: readonly [number, number] }
+type Spoke = { from: number; x: number; y: number; label: string; icon: LucideIcon }
+type Route = {
+  label: string
+  title: string
+  heights: readonly number[]
+  steps: readonly Step[]
+  alternate?: readonly [number, number]
+  positions?: readonly number[]
+  path?: string
+  spokes?: readonly Spoke[]
+}
 
 const routes: readonly Route[] = [
   {
@@ -18,20 +28,29 @@ const routes: readonly Route[] = [
     ],
   },
   {
-    label: "AI Integration", title: "Add AI to an Existing Workflow", heights: [90, 90, 48, 48, 100], steps: [
+    label: "AI Integration", title: "Add AI to an Existing Workflow", heights: [115, 76, 124, 82],
+    positions: [95, 335, 653, 906],
+    path: "M95 115 C197 115 185 50 265 50 Q305 50 335 76 C438 169 480 178 546 153 S624 124 653 124 C752 124 808 50 863 54 Q890 55 906 82",
+    spokes: [
+      { from: 2, x: 574, y: 44, label: "Text model", icon: MessageSquareText },
+      { from: 2, x: 788, y: 191, label: "Vision model", icon: ScanLine },
+    ], steps: [
       [AppWindow, "Existing Application", "Start from the interface and permissions your team already uses."],
-      [Cable, "API Boundary", "Translate the application’s request into a versioned, validated contract."],
-      [ShieldCheck, "Scope the Context", "Pass the records the current user is allowed to see."],
-      [BrainCircuit, "Run the Model", "Generate a structured draft with source references."],
+      [Cable, "Validate & Scope", "Validate the request against a versioned API and pass only the records the current user is allowed to see."],
+      [BrainCircuit, "Run the Model", "Route text to a language model or imagery to a vision-capable model. Return a structured draft with source references."],
       [ClipboardCheck, "Return & Evaluate", "Show the draft inside the existing workflow and evaluate agreed success criteria."],
     ],
   },
   {
-    label: "Full-Stack", title: "Build a Product from Interface to Release", heights: [49, 79, 109, 109, 79, 49], steps: [
+    label: "Full-Stack", title: "Build a Product from Interface to Release", heights: [72, 111, 63, 116],
+    positions: [92, 349, 663, 907],
+    path: "M92 72 H180 C242 72 239 111 295 111 H349 H470 C529 111 513 63 574 63 H663 H731 C790 63 793 116 851 116 H907",
+    spokes: [
+      { from: 1, x: 246, y: 191, label: "Identity", icon: ShieldCheck },
+      { from: 1, x: 477, y: 192, label: "Product data", icon: Database },
+    ], steps: [
       [AppWindow, "Product Interface", "Design the web, mobile, or desktop screens around a defined user task."],
-      [ShieldCheck, "Identity & Permissions", "Decide who can sign in, read records, and make changes."],
-      [Layers, "Application Logic", "Encode the business rules and expose testable service boundaries."],
-      [Database, "Data Model", "Persist the records, constraints, and history the product depends on."],
+      [Layers, "Application Logic", "Apply the business rules, check permissions through the identity layer, and read or write product records."],
       [CheckCheck, "Release Checks", "Test workflows, accessibility, and recovery before the release."],
       [ChartNoAxesColumn, "Operate & Improve", "Observe real usage and errors, then prioritize improvements."],
     ],
@@ -54,10 +73,14 @@ const routes: readonly Route[] = [
     ],
   },
   {
-    label: "Prototyping", title: "Test an Engineering Hypothesis", heights: [94, 48, 48, 104], alternate: [3, 0], steps: [
+    label: "Prototyping", title: "Test an Engineering Hypothesis", heights: [109, 61, 110, 68],
+    positions: [93, 341, 638, 898],
+    path: "M93 109 C188 109 228 61 341 61 S535 110 638 110 C755 110 803 68 898 68",
+    alternate: [3, 0],
+    spokes: [{ from: 2, x: 765, y: 193, label: "Experiment log", icon: Database }], steps: [
       [FlaskConical, "Define the Question", "Agree on the technical uncertainty and what evidence would resolve it."],
       [Cpu, "Build the Test Rig", "Construct the smallest prototype that exercises the unknown."],
-      [ChartNoAxesColumn, "Measure the Result", "Test under representative conditions and compare with the baseline."],
+      [ChartNoAxesColumn, "Measure the Result", "Test under representative conditions, compare with the baseline, and keep the measurements in an experiment log."],
       [CheckCheck, "Decide the Next Move", "Use the findings to commit, revise the hypothesis, or stop."],
     ],
   },
@@ -74,8 +97,9 @@ export function Architecture() {
   const [paused, setPaused] = useState(false)
   const reduced = useReducedMotion()
   const route = routes[active]
-  const x = route.steps.map((_, index) => 83 + index * (834 / (route.steps.length - 1)))
-  const line = `M${x[0]} ${route.heights[0]} ` + x.slice(1).map((point, index) => segment(x[index], route.heights[index], point, route.heights[index + 1])).join(" ")
+  const x = route.positions ?? route.steps.map((_, index) => 83 + index * (834 / (route.steps.length - 1)))
+  const height = route.spokes ? 245 : 210
+  const line = route.path ?? (`M${x[0]} ${route.heights[0]} ` + x.slice(1).map((point, index) => segment(x[index], route.heights[index], point, route.heights[index + 1])).join(" "))
   const branch = route.alternate && (() => {
     const [from, to] = route.alternate
     return `M${x[from]} ${route.heights[from]} C${x[from]} 149 ${x[to]} 154 ${x[to]} ${route.heights[to]}`
@@ -92,18 +116,25 @@ export function Architecture() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={route.label} initial={reduced ? false : { opacity: 0, filter: "blur(5px)" }}
           animate={{ opacity: 1, filter: "blur(0px)" }} exit={reduced ? undefined : { opacity: 0, filter: "blur(4px)" }} transition={{ duration: reduced ? 0 : 0.18 }}>
-          <div className="path-graph">
-            <svg className="path-lines" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true">
+          <div className={route.spokes ? "path-graph has-spokes" : "path-graph"}>
+            <svg className="path-lines" viewBox={`0 0 1000 ${height}`} preserveAspectRatio="none" aria-hidden="true">
               {branch && <path className="route-branch" d={branch} />}
+              {route.spokes?.map((spoke) => <path key={spoke.label} className="route-spoke-wire"
+                d={`M${x[spoke.from]} ${route.heights[spoke.from]} ${segment(x[spoke.from], route.heights[spoke.from], spoke.x, spoke.y)}`} />)}
               <path className="track" d={line} />
               <path className={paused ? "runner paused" : "runner"} pathLength="100" d={line} />
               {x.map((point, index) => <circle key={point} cx={point} cy={route.heights[index]} r={26} className="route-reticle" />)}
             </svg>
             <ol aria-label={route.title}>
-              {route.steps.map(([Icon, title], index) => <li key={title} style={{ "--route-x": `${x[index] / 10}%`, "--route-y": `${route.heights[index] / 2.1}%` } as CSSProperties}>
+              {route.steps.map(([Icon, title], index) => <li key={title} style={{ "--route-x": `${x[index] / 10}%`, "--route-y": `${route.heights[index] / height * 100}%` } as CSSProperties}>
                 <button type="button" aria-pressed={checkpoint === index} onClick={() => setCheckpoint(index)}><span className="node-icon"><Icon size={19} /></span><span className="route-node-label">{title}</span></button>
               </li>)}
             </ol>
+            {route.spokes && <ul className="route-spokes" aria-label="Connected systems">
+              {route.spokes.map(({ from, x, y, label, icon: Icon }) => <li key={label} style={{ "--route-x": `${x / 10}%`, "--route-y": `${y / height * 100}%` } as CSSProperties}>
+                <Icon size={14} aria-hidden="true" /><span className="route-spoke-origin">{route.steps[from][1]}: </span>{label}
+              </li>)}
+            </ul>}
           </div>
           <div className="arch-detail" aria-live="polite"><span className="example-label">Step {checkpoint + 1} of {route.steps.length}</span><strong>{route.steps[checkpoint][1]}</strong><p>{route.steps[checkpoint][2]}</p></div>
         </motion.div>

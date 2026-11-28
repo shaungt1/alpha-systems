@@ -1,23 +1,3 @@
-const trajectory = "M65 96 C167 96 185 39 355 39 S477 99 645 99 S795 40 935 40"
-const phases = [
-  ["Discover", "Find the problem worth solving", 65, 96],
-  ["Prototype", "Test the riskiest assumption", 355, 39],
-  ["Deploy", "Integrate into the real workflow", 645, 99],
-  ["Operate", "Measure and improve in use", 935, 40],
-] as const
-
-export function EngineeringTrajectory() {
-  return <div className="engineering-trajectory">
-    <svg viewBox="0 0 1000 140" preserveAspectRatio="none" aria-hidden="true">
-      <g className="orbital-grid" fill="none"><ellipse cx="660" cy="76" rx="295" ry="53" /><ellipse cx="660" cy="76" rx="235" ry="42" /><ellipse cx="310" cy="66" rx="270" ry="49" /><path d="M0 71H1000 M355 0V140 M645 0V140" /></g>
-      <path className="trajectory-base" d={trajectory} />
-      <path className="trajectory-draw" d={trajectory} pathLength="1" />
-      {phases.map(([label, , x, y]) => <g key={label}><circle className="waypoint-ring" cx={x} cy={y} r="10"/><circle className="waypoint" cx={x} cy={y} r="3" /></g>)}
-    </svg>
-    <ol>{phases.map(([name, caption], index) => <li key={name}><span className="waypoint-index">0{index + 1}</span><div><strong>{name}</strong><span>{caption}</span></div></li>)}</ol>
-  </div>
-}
-
 export function MissionSchematic() {
   const inbound = "M66 51H120Q137 51 147 68L192 116 M66 131H192 M66 210H120Q137 210 147 193L192 145"
   const outbound = "M247 131H281Q303 131 317 112L368 52 M247 131H281Q303 131 317 150L368 208"

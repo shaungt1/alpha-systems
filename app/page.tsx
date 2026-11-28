@@ -7,7 +7,8 @@ import { Reveal } from "@/components/reveal"
 import { SolarCorona } from "@/components/solar-corona"
 import { FieldParallax } from "@/components/field-parallax"
 import { HeroHeadline } from "@/components/hero-headline"
-import { EngineeringTrajectory, FooterTrajectory, MissionSchematic } from "@/components/home-schematics"
+import { EngineeringTrajectory } from "@/components/engineering-trajectory"
+import { FooterTrajectory, MissionSchematic } from "@/components/home-schematics"
 import { BlueprintShowcase } from "@/components/blueprint-showcase"
 
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/", images: [{ url: "/corona.webp", width: 1672, height: 941, alt: "Electric-blue plasma at the edge of a dark corona" }] } }
@@ -54,6 +55,7 @@ export default function Home() {
       <section className="shell home-shell section section-topline" id="capabilities">
         <Reveal className="section-heading split-heading"><div><p className="eyebrow">Engineering Capabilities</p><h2>From Idea to Operation.</h2></div><Link className="action outline" href="/services">See All Services</Link></Reveal>
         <EngineeringTrajectory />
+        <h3 className="eyebrow focus-heading">Core Engineering Services</h3>
         <div className="focus-grid">
           {focus.map(({ icon: Icon, title, description, href, visual }, index) => (
             <Reveal key={title} className="focus-tile" delay={index * .07}><Link href={href} className="glass focus-card">
@@ -64,7 +66,7 @@ export default function Home() {
         </div>
       </section>
 
-      <FieldParallax />
+      <FieldParallax mark={<BrandMark size={53} />} />
 
       <section className="shell home-shell section mission-section">
         <Reveal className="mission-panel glass">
