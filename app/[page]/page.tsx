@@ -4,6 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Architecture } from "@/components/architecture"
 import { InquiryForm } from "@/components/inquiry-form"
+import { CareersApplication } from "@/components/careers-application"
 import { ServicesCatalog } from "@/components/services-catalog"
 import { PageBanner, PageCTA, TextCards } from "@/components/site-content"
 import { pages, platforms, solutions } from "@/lib/page-content"
@@ -25,7 +26,7 @@ export const dynamicParams = false
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { page } = await params
   if (!isPage(page)) notFound()
-  return { title: pages[page][0], description: pages[page][1], alternates: { canonical: `/${page}` }, robots: page === "client-access" ? { index: false } : undefined }
+  return { title: pages[page][0], description: pages[page][1], alternates: { canonical: `/${page}` }, robots: ["client-access", "job-application"].includes(page) ? { index: false } : undefined }
 }
 
 function PageContent({ page }: { page: Slug }) {
@@ -53,8 +54,8 @@ function PageContent({ page }: { page: Slug }) {
       ["Application engineering", "Build and maintain systems across web, mobile, desktop, and cloud."],
       ["Embedded & edge", "Work on device software, computer vision, and connected hardware prototypes."],
     ]} /><PageCTA title="Introduce yourself." href="/job-application" label="Prepare an application">We welcome expressions of interest for engineering, specialist, and contracting work.</PageCTA></>
-    case "job-application": return <InquiryForm kind="careers" />
-    case "contact": return <><InquiryForm kind="contact" /><div className="card-grid"><div className="glass content-card"><h3>Talk with an engineer</h3><p>Bring one real problem or workflow you’d like to improve.</p><a className="text-link" href={contact.booking || `mailto:${contact.briefings}?subject=Consultation%20request`}>{contact.booking ? "Book a consultation" : "Request a consultation"}</a></div><div className="glass content-card"><h3>Get in touch directly</h3><p><a className="text-link" href={`mailto:${contact.general}`}>{contact.general}</a></p><Link className="text-link" href="/nda">Request an NDA</Link></div></div></>
+    case "job-application": return <CareersApplication />
+    case "contact": return <><InquiryForm /><div className="card-grid"><div className="glass content-card"><h3>Talk with an engineer</h3><p>Bring one real problem or workflow you’d like to improve.</p><a className="text-link" href={contact.booking || `mailto:${contact.briefings}?subject=Consultation%20request`}>{contact.booking ? "Book a consultation" : "Request a consultation"}</a></div><div className="glass content-card"><h3>Get in touch directly</h3><p><a className="text-link" href={`mailto:${contact.general}`}>{contact.general}</a></p><Link className="text-link" href="/nda">Request an NDA</Link></div></div></>
     case "pritchard-company": return <div className="parent-grid"><Image src="/pritchard-company.png" width={1023} height={1000} alt="Pritchard Co. · Technology & Investments · Veteran & family owned · Est. 2015" /><div><TextCards items={[
       ["Technology & engineering", "Alpha Systems is the applied AI, engineering, and R&D division."],
       ["Construction & design", "For construction and design inquiries, contact Pritchard Company to discuss the scope and location."],
@@ -62,7 +63,7 @@ function PageContent({ page }: { page: Slug }) {
     ]} /><Link className="text-link" href="/contact">Contact Pritchard Company</Link></div></div>
     case "client-access": return <PageCTA title="Contact your project team." href={`mailto:${contact.general}?subject=Client%20project%20access`} label="Request access assistance">Use the access instructions provided by your project contact. If you need help, reference your project name and leave credentials or private material out of your email.</PageCTA>
     case "nda": return <PageCTA title="Arrange an NDA before sharing." href={`mailto:${contact.nda}?subject=NDA%20request`} label="Request an NDA">Share your name, organization, and contact information to get the conversation started. Wait until both parties have signed before sharing confidential work.</PageCTA>
-    case "privacy": return <div className="prose"><p>Project Builder inputs remain in your browser while you work. If you use Save on this device, the site stores non-confidential selections locally until you clear the saved draft. Free-text project notes stay in the open session.</p><p>The contact and application forms prepare a draft in your email app. You decide whether to send it and which files to attach. Project exports are created on your device.</p><p>For privacy questions or to discuss information you’ve shared directly, <a className="text-link" href={`mailto:${contact.general}`}>contact Alpha Systems</a>.</p></div>
+    case "privacy": return <div className="prose"><p>Project Builder inputs remain in your browser while you work. If you use Save on this device, the site stores non-confidential selections locally until you clear the saved draft. Free-text project notes stay in the open session.</p><p>When you submit a contact message or an application, our transactional mail provider processes the details and attachments you supply. We use application data to evaluate your application and to deliver your signed NDA copy. The careers access cookie expires after two hours. Leave out Social Security numbers, government ID, and other sensitive identifiers.</p><p>For privacy questions or to discuss information you’ve shared directly, <a className="text-link" href={`mailto:${contact.general}`}>contact Alpha Systems</a>.</p></div>
     case "terms": return <div className="prose"><p>The Project Builder provides a preliminary planning aid for an engineering conversation. A blueprint does not establish pricing, delivery dates, feasibility, or a service agreement.</p><p>Use the website for lawful purposes. Do not include credentials, protected personal data, or confidential material in public forms. Discuss confidential work through an agreed process.</p><p>Project scope and commercial terms are established in a separate written agreement.</p></div>
     case "accessibility": return <div className="prose"><p>Site navigation, forms, and the Project Builder offer keyboard controls. The canvas has a list view, and reduced-motion preferences limit animation.</p><p>If you run into a barrier, <a className="text-link" href={`mailto:${contact.general}?subject=Website%20accessibility`}>email us about accessibility</a>. Tell us which page or task you were trying to use.</p></div>
     case "resume": return <><div className="prose"><h2>Professional profile</h2><p>Shaun Pritchard leads Alpha Systems, the technology and engineering division of Pritchard Company LLC. His work spans applied AI architecture, software integration, product development, and edge intelligence.</p></div><TextCards items={[

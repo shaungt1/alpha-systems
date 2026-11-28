@@ -1,0 +1,15 @@
+# Alpha Systems careers rollout
+
+November 28, 2026
+
+1. **Application.** Invitees unlock the form with a server-validated code. It asks for contact and location, role interest and availability, portfolio links, technical strengths, a project example, and optional repeatable employment and education. A résumé, CV, and cover letter can be uploaded as PDFs. The form prefills the start date and preserves entries across steps within the open tab.
+2. **NDA.** The candidate can read the full, versioned applicant agreement at `/careers/nda`. Signing requires consent and a typed legal name matching the application. The signed PDF contains the text, version, stated signature timestamp, name, email, and application reference. This is an applicant signature record. If the review requires a company countersignature or stronger identity evidence, add verified invitations and an e-signature provider before using the process.
+3. **Submission.** The recruiter receives the application PDF, signed NDA, and the supplied files. The employer’s backup address is used if the provider definitively rejects the primary request with a recipient-compatible validation status. The applicant receives only the signed NDA and a reference, and can download the same copy from the confirmation.
+
+## Before taking live applications
+
+- Have a qualified reviewer approve the NDA, the hiring jurisdictions and questions, and the retention and deletion rules. The draft follows common patterns for a purpose-limited disclosure, exclusions, duration, and protected communications. Review the federal trade-secret disclosure immunity notice and electronic assent process. [Common Paper NDA](https://commonpaper.com/standards/mutual-nda/1.0), [18 U.S.C. § 1833](https://www.govinfo.gov/content/pkg/USCODE-2024-title18/html/USCODE-2024-title18-partI-chap90.htm), [Florida Uniform Electronic Transaction Act](https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0600-0699%2F0668%2FSections%2F0668.50.html)
+- Collect only information needed to evaluate the candidate. Use a separate secure HR or payroll portal for Social Security numbers, identity documents, payroll, and applicable employment-verification steps after hiring. [EEOC pre-employment practices](https://www.eeoc.gov/prohibited-employment-policiespractices), [FTC personal information guide](https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business)
+- Restrict access to the hiring inboxes, require MFA, check retention for both recipients and the mail provider, and put an attachment malware scanner or managed private upload system in front of reviewers. The website checks file size and PDF signature bytes. PDF inspection does not scan for malware.
+- If using the form as a durable hiring record, add private persistent storage and mailbox delivery events with access control, expiration, and retention rules. Today the provider and recipients hold accepted mail, and the web app does not maintain an applicant database.
+- Review regional e-signature, privacy and employment requirements before inviting applicants in new jurisdictions.

@@ -5,7 +5,7 @@ export const pages = {
   projects: ["Projects & case studies", "Discuss relevant engineering work, prototypes, and edge cases with Alpha Systems."],
   about: ["Our mission", "Help organizations put intelligence to work by connecting their people, knowledge, and systems."],
   careers: ["Careers", "Work on applied AI, full-stack software, enterprise systems, or embedded hardware with Alpha Systems."],
-  "job-application": ["Job application", "Introduce yourself, tell us what you build, and prepare your application email."],
+  "job-application": ["Job application", "Tell us what you build, review the applicant agreement, and submit your application."],
   contact: ["Contact", "Tell us what you’re working on or ask for a technical consultation."],
   "pritchard-company": ["Pritchard Company", "Technology, construction and design, and investments. Veteran and family owned since 2015."],
   "client-access": ["Client project access", "Request assistance accessing your project documentation or deliverables."],

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url"
 const nextConfig: NextConfig = {
   devIndicators: false,
   turbopack: { root: fileURLToPath(new URL(".", import.meta.url)) },
-  ...(process.env.ALPHA_STATIC_EXPORT === "1" ? { output: "export", trailingSlash: true, images: { unoptimized: true } } : {}),
+  outputFileTracingIncludes: { "/api/careers/submit": ["./node_modules/@fontsource/noto-sans/files/noto-sans-latin-*-normal.woff"] },
 }
 
 export default nextConfig

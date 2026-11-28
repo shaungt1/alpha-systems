@@ -4,6 +4,8 @@ import { AppWindow, BrainCircuit, Cable, Cpu, FlaskConical, Layers3, Network, Sc
 import { Architecture } from "@/components/architecture"
 import { BrandMark } from "@/components/site-shell"
 import { Reveal } from "@/components/reveal"
+import { SolarCorona } from "@/components/solar-corona"
+import { FieldParallax } from "@/components/field-parallax"
 
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/", images: [{ url: "/corona.webp", width: 1672, height: 941, alt: "Electric-blue plasma at the edge of a dark corona" }] } }
 
@@ -17,7 +19,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <div className="hero-art" aria-hidden="true" />
+        <SolarCorona />
         <div className="hero-shading" aria-hidden="true" />
         <div className="shell hero-inner">
           <div className="hero-lockup"><BrandMark size={77} /><div><strong>ALPHA SYSTEMS</strong><span>Applied AI · Software · Hardware</span></div></div>
@@ -35,16 +37,18 @@ export default function Home() {
 
       <section className="shell section section-topline" id="capabilities">
         <Reveal className="section-heading split-heading"><div><p className="eyebrow">Engineering capabilities</p><h2>From idea to operation.</h2></div><Link className="action outline" href="/services">See all services</Link></Reveal>
-        <Reveal className="focus-grid">
-          {focus.map(({ icon: Icon, title, description, href, visual }) => (
-            <Link href={href} className="glass focus-card" key={title}>
+        <div className="focus-grid">
+          {focus.map(({ icon: Icon, title, description, href, visual }, index) => (
+            <Reveal key={title} className="focus-tile" delay={index * .07}><Link href={href} className="glass focus-card">
               <div className={"focus-visual " + visual} aria-hidden="true"><span /><span /><span /><Icon size={36} strokeWidth={1.3} /></div>
               <div className="focus-copy"><h3>{title}</h3><p>{description}</p></div>
-            </Link>
+            </Link></Reveal>
           ))}
-        </Reveal>
+        </div>
         <Reveal className="compact-grid"><Link href="/services#integration"><Cable /> Enterprise integration</Link><Link href="/research"><FlaskConical /> Research & prototyping</Link><Link href="/solutions"><Layers3 /> Products & solutions</Link></Reveal>
       </section>
+
+      <FieldParallax />
 
       <section className="shell section section-topline">
         <Reveal className="mission-panel glass">
