@@ -1,17 +1,35 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react"
 import Link from "next/link"
-import { Activity, ClipboardList, Cpu, Radio, RotateCcw, ScanLine } from "lucide-react"
+import { Activity, Box, Camera, ClipboardList, Cpu, Layers, Radio, RotateCcw, ScanLine } from "lucide-react"
 import { useInView, useReducedMotion } from "motion/react"
+import { CameraSchematic } from "@/components/camera-schematic"
 import { Reveal } from "@/components/reveal"
 
-const phases = [
+const droidPhases = [
   { label: "Scope", icon: ClipboardList, text: "Define terrain, payload, and how the rover should behave when it loses its link.", checks: [1, 1, 1] },
   { label: "Sense", icon: ScanLine, text: "Add a stereo camera mast and define the frames the vision system will consume.", checks: [4, 2, 1] },
   { label: "Process", icon: Cpu, text: "Assemble the chassis and on-device compute layer. Test how it responds to an obstacle.", checks: [4, 5, 2] },
   { label: "Connect", icon: Radio, text: "Connect outbound telemetry and bring the interfaces together in one reviewable plan.", checks: [4, 5, 4] },
 ] as const
+
+const cameraPhases = [
+  { label: "Exploded", icon: Layers, text: "The optics, housing, circuit boards, and receiver pull apart along one axis.", checks: [1, 1, 1] },
+  { label: "Docking", icon: Cpu, text: "The GPU board’s pins seat in the Wi-Fi mesh board as the housing draws in.", checks: [2, 4, 3] },
+  { label: "Front", icon: ScanLine, text: "Straight-on view of the seated lens pair and the bolted sensor flange.", checks: [4, 4, 3] },
+  { label: "Reverse", icon: Box, text: "Rear three-quarter view of the assembled camera and receiver ports.", checks: [4, 5, 4] },
+] as const
+
+const designs = {
+  camera: { label: "Camera", title: "GPU IoT Vision Camera", phases: cameraPhases, metrics: ["Vision", "Compute", "Mesh"] },
+  droid: { label: "Droid", title: "Edge IoT Field Device", phases: droidPhases, metrics: ["Vision", "Compute", "Telemetry"] },
+} as const
+
+type Design = keyof typeof designs
+
+const droidSequence = [[1, 1050], [2, 2100], [3, 3150]] as const
+const cameraSequence = [[0, 1400], [1, 3500], [2, 5350], [3, 7200]] as const
 
 const signal = [
   "0,28 17,28 34,28 51,28 68,28 92,28 112,28 133,28",
@@ -68,22 +86,63 @@ function RoverSchematic({ stage }: { stage: number }) {
   </svg>
 }
 
+const gridCell = 46
+const gridStyle = { "--blueprint-cell": `${gridCell}px` } as CSSProperties
+
+function trackGridCell(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType === "touch") return
+  const section = event.currentTarget
+  const bounds = section.getBoundingClientRect()
+  const column = Math.floor((event.clientX - bounds.left) / gridCell)
+  const row = Math.floor((event.clientY - bounds.top) / gridCell)
+  const x = `${column * gridCell}px`
+  const y = `${row * gridCell}px`
+  if (section.dataset.gridActive === "true" && section.style.getPropertyValue("--grid-x") === x && section.style.getPropertyValue("--grid-y") === y) return
+  section.style.setProperty("--grid-x", x)
+  section.style.setProperty("--grid-y", y)
+  section.dataset.gridActive = "true"
+}
+
 export function BlueprintShowcase({ mark }: { mark: ReactNode }) {
   const viewport = useRef<HTMLDivElement>(null)
   const visible = useInView(viewport, { once: true, amount: "some" })
   const reduced = useReducedMotion()
-  const [stage, setStage] = useState(0)
-  const [run, setRun] = useState(0)
-  const [manual, setManual] = useState(false)
+  const [design, setDesign] = useState<Design>("camera")
+  const [stages, setStages] = useState({ camera: 0, droid: 0 })
+  const [play, setPlay] = useState<{ design: Design } | null>(null)
+  const [droidAutoplay, setDroidAutoplay] = useState(true)
+  const { title, phases, metrics } = designs[design]
+  const stage = stages[design]
   const phase = phases[stage]
 
   useEffect(() => {
-    if (!visible || reduced || manual) return
-    const timers = phases.slice(1).map((_, index) => window.setTimeout(() => setStage(index + 1), 1050 + index * 1050))
+    const autoplay = design === "droid" && droidAutoplay && visible && !reduced
+    if (!autoplay && play?.design !== design) return
+    const sequence = design === "camera" ? cameraSequence : droidSequence
+    const timers = sequence.map(([view, delay], index) => window.setTimeout(() => {
+      setStages((previous) => ({ ...previous, [design]: view }))
+      if (index !== sequence.length - 1) return
+      if (design === "droid") setDroidAutoplay(false)
+      setPlay(null)
+    }, delay))
     return () => timers.forEach((timer) => window.clearTimeout(timer))
-  }, [visible, reduced, manual, run])
+  }, [design, droidAutoplay, play, reduced, visible])
 
-  return <section className="blueprint-stage" aria-labelledby="blueprint-title">
+  function selectStage(next: number) {
+    setPlay(null)
+    if (design === "droid") setDroidAutoplay(false)
+    setStages((previous) => ({ ...previous, [design]: next }))
+  }
+
+  function replay() {
+    if (design === "droid") setDroidAutoplay(false)
+    setStages((previous) => ({ ...previous, [design]: design === "camera" ? 3 : 0 }))
+    setPlay({ design })
+  }
+
+  return <section className="blueprint-stage" aria-labelledby="blueprint-title" style={gridStyle}
+    onPointerMove={trackGridCell} onPointerLeave={(event) => { delete event.currentTarget.dataset.gridActive }}>
+    <div className="blueprint-grid" aria-hidden="true" />
     <div className="shell home-shell blueprint-layout">
       <Reveal className="blueprint-copy">
         <div className="field-lockup">{mark}<span>α1 Project Builder</span></div>
@@ -92,20 +151,30 @@ export function BlueprintShowcase({ mark }: { mark: ReactNode }) {
         <div className="actions"><Link className="action primary" href="/project-builder">Start Building</Link><Link className="action outline" href="/contact">Talk to Us</Link></div>
       </Reveal>
       <div className="blueprint-console" ref={viewport}>
-        <div className="blueprint-console-head"><div><span className="example-label">Concept Study</span><h3>Edge IoT Field Device</h3></div>
-          <button type="button" className="quiet-button motion-toggle blueprint-replay" onClick={() => {
-            setStage(0); setManual(false); setRun((value) => value + 1)
-          }}><RotateCcw size={15} /> Replay Assembly</button>
+        <div className="blueprint-console-head"><div><span className="example-label">Concept Study</span><h3>{title}</h3></div>
+          <button type="button" className="quiet-button motion-toggle blueprint-replay" onClick={replay}><RotateCcw size={15} /> Replay Assembly</button>
         </div>
         <div className="blueprint-instrument">
-          <RoverSchematic stage={stage} />
+          {design === "camera" ? <CameraSchematic stage={stage} reduced={Boolean(reduced)} /> : <RoverSchematic stage={stage} />}
           <div className="blueprint-metrics">
-            <div><h4>Planned Checks</h4><div className="check-bars" aria-label={`Planned checks: vision ${phase.checks[0]}, compute ${phase.checks[1]}, telemetry ${phase.checks[2]}`}>{phase.checks.map((count, index) => <span className="check-bar" key={index} aria-hidden="true"><span style={{ width: `${count * 20}%` }} /><span>{["Vision", "Compute", "Telemetry"][index]}</span><b>{count}</b></span>)}</div></div>
-            <div><h4><Activity size={15} /> Signal Model</h4><svg viewBox="0 0 135 38" preserveAspectRatio="none" className="signal-chart" role="img" aria-label="Illustrative signal trend"><path className="sketch-guide" d="M0 8H135 M0 20H135 M0 32H135"/><polyline key={stage} points={signal[stage]} pathLength="1" /></svg><span className="example-label">Illustrative Data</span></div>
+            <div><h4>Planned Checks</h4><div className="check-bars">{phase.checks.map((count, index) => <span className="check-bar" key={metrics[index]}><span style={{ width: `${count * 20}%` }} /><span>{metrics[index]}</span><b>{count}</b></span>)}</div></div>
+            <div><h4><Activity size={15} /> Signal Model</h4><svg viewBox="0 0 135 38" preserveAspectRatio="none" className="signal-chart" role="img" aria-label="Illustrative signal trend"><path className="sketch-guide" d="M0 8H135 M0 20H135 M0 32H135"/><polyline key={`${design}-${stage}`} points={signal[stage]} pathLength="1" /></svg><span className="example-label">Illustrative Data</span></div>
           </div>
         </div>
-        <div className="blueprint-steps" role="group" aria-label="Blueprint assembly stages">{phases.map(({ icon: Icon, label }, index) => <button key={label} type="button" aria-pressed={stage === index} data-complete={index < stage} onClick={() => { setManual(true); setStage(index) }}><Icon size={17} />{label}</button>)}</div>
-        <p className="blueprint-caption">{phase.text}</p>
+        <div className="blueprint-steps" role="group" aria-label={design === "camera" ? "Camera assembly views" : "Droid assembly stages"}>{phases.map(({ icon: Icon, label }, index) => <button key={label} type="button" aria-pressed={stage === index} data-complete={index < stage} onClick={() => selectStage(index)}><Icon size={17} />{label}</button>)}</div>
+        <div className="blueprint-console-footer">
+          <p className="blueprint-caption" aria-live="polite">{phase.text}</p>
+          <div className="blueprint-design-switch" role="group" aria-label="Concept study">
+            {(["camera", "droid"] as const).map((option) => {
+              const Icon = option === "camera" ? Camera : Radio
+              return <button key={option} type="button" aria-pressed={design === option} onClick={() => {
+                if (option === design) return
+                setPlay(null)
+                setDesign(option)
+              }}><Icon size={13} />{designs[option].label}</button>
+            })}
+          </div>
+        </div>
       </div>
     </div>
   </section>

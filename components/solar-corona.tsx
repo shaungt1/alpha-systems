@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { solarFlareShaders, type SolarFlareStyle } from "./solar-corona-flares"
 
 const vertexShader = `
 varying vec2 screenUv;
@@ -9,11 +10,12 @@ void main() {
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }`
 
-const fragmentShader = `
+const fragmentShader = (flareStyle: SolarFlareStyle) => `
 varying vec2 screenUv;
 uniform float aspect;
 uniform float time;
 uniform float intensity;
+uniform float radiation;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -34,78 +36,83 @@ float turbulence(vec2 p) {
     + .16 * noise(p * 4.07 - 13.0);
 }
 
-float glow(float distanceToLight, float falloff) {
-  return exp(-abs(distanceToLight) * falloff);
+float glow(float distance, float falloff) {
+  return exp(-abs(distance) * falloff);
 }
 
-float stars(vec2 uv, float density) {
-  vec2 cell = floor(uv * density);
-  float seed = hash(cell);
-  vec2 center = vec2(hash(cell + 4.0), hash(cell + 9.0)) * .72 + .14;
-  return smoothstep(.995, 1.0, seed)
-    * (1.0 - smoothstep(.024, .11, length(fract(uv * density) - center)));
-}
+${solarFlareShaders[flareStyle]}
 
 void main() {
-  float wide = smoothstep(.65, 1.45, aspect);
-  vec2 center = mix(vec2(.70, .36), vec2(.79, .48), wide);
-  vec2 p = (screenUv - center) * vec2(aspect, 1.0);
-  p /= mix(.17, .285, wide);
-  float r = length(p);
-  float angle = atan(p.y, p.x);
-  vec2 radial = p / max(r, .001);
-  float spin = time * .16;
-  vec2 swirl = vec2(cos(angle + spin), sin(angle + spin));
-  float flow = turbulence(swirl * 8.0 + vec2(r * 4.4 - time * .39, r * 1.3));
-  float brokenRim = r - (1.0 + (flow - .5) * .071);
-  float crest = .5 + .5 * cos(angle - 2.1);
-  float brightSide = .30 + .70 * pow(crest, 1.5);
+  // Only this patch of the stellar limb is in frame. The body extends
+  // beyond the lower-right corner, and the visible arc never closes.
+  float wide = smoothstep(.54, 1.42, aspect);
+  float x = screenUv.x;
+  float along = x - mix(.40, .48, wide);
+  float limb = .035 + mix(1.52, 2.36, wide) * along - mix(.73, 1.35, wide) * along * along;
+  float drift = time * .12;
+  float smallWaves = turbulence(vec2(x * 55.0 - drift, 3.4));
+  float altitude = screenUv.y - limb - (smallWaves - .5) * .011;
+  float plume = max(altitude, 0.0);
+  float brightness = smoothstep(.36, .96, x);
+  float above = smoothstep(-.015, .04, altitude);
 
-  float wisps = turbulence(radial * (18.0 + r * 8.0) + vec2(-r * 15.0 + time * .8, flow * 3.0));
-  float streamer = pow(clamp(wisps * 1.2, 0.0, 1.0), 4.0);
-  float flame = streamer * glow(brokenRim, 2.6) * smoothstep(.96, 1.04, r);
-  float rim = glow(brokenRim, 40.0) * (.37 + .63 * flow) + glow(brokenRim, 10.0) * .37;
+  // Perpendicular strands rise and curl while the material at the base
+  // flows tangentially along the limb.
+  float broadCurl = turbulence(vec2(x * 9.0 + plume * 9.0, plume * 6.0 - drift));
+  float sheet = turbulence(vec2((x + .23 * plume + broadCurl * plume * .12) * 41.0,
+    plume * 13.0 - drift * 2.2));
+  float rising = pow(smoothstep(.20, .94, sheet), 2.9);
+  float ray = pow(noise(vec2((x + .31 * plume) * 103.0, 4.1 + drift * .28)), 8.0);
+  float gas = above * exp(-plume * 4.0) * (.25 + broadCurl * .75);
+  float streakNoise = turbulence(vec2(x * 16.0 - drift * 1.5, altitude * 114.0 + smallWaves * 2.4));
+  float streak = pow(streakNoise, 3.1) * glow(altitude + .018, 24.0);
+  float knots = glow(x - .85, 42.0) * .68 + glow(x - .966, 22.0) * .80;
+  float rimCore = glow(altitude, 111.0) * (.47 + .53 * smallWaves + knots);
+  float rimGlow = glow(altitude, 29.0) * (.40 + .60 * streakNoise + knots * .5);
 
-  // Tilt the accretion disk and let the central shadow occlude its far side.
-  vec2 disk = mat2(.945, .327, -.327, .945) * p;
-  float diskRadius = length(vec2(disk.x, disk.y * 4.65));
-  float diskAngle = atan(disk.y * 4.65, disk.x);
-  float diskNoise = turbulence(vec2(diskRadius * 15.0 - time * .27,
-    diskAngle * 5.4 + diskRadius * 3.2 + spin));
-  float diskBands = .38 + .62 * pow(.5 + .5 * sin(diskRadius * 41.0 + diskNoise * 6.5), 4.0);
-  float diskShape = smoothstep(.99, 1.16, diskRadius) * glow(diskRadius - 1.22, 1.03);
-  float diskFace = max(smoothstep(.95, 1.04, r), 1.0 - smoothstep(-.12, .06, disk.y));
-  float diskLight = diskShape * diskBands * diskFace * (.36 + .64 * diskNoise);
+  vec2 flares = solarFlares(x, altitude, time) * intensity * (.57 + .43 * sheet);
 
-  float beamAxis = abs(disk.y + .022 * disk.x * disk.x);
-  float beamReach = smoothstep(.73, 1.09, r) * glow(r - 1.15, .84);
-  float beam = (glow(beamAxis, 25.0) * .30 + glow(beamAxis, 5.5) * .13) * beamReach;
-  float ray = pow(.5 + .5 * sin(angle * 43.0 + flow * 2.4), 17.0)
-    * glow(r - 1.03, 1.65) * smoothstep(.95, 1.04, r) * brightSide;
-  float haze = glow(r - .76, .93) * (.12 + .13 * turbulence(p * 2.4));
+  vec3 color = mix(vec3(.006, .011, .019), vec3(.012, .028, .062), brightness);
+  color += vec3(.018, .22, .39) * gas * brightness * 1.15;
+  color += vec3(.025, .20, .73) * (rising * 1.08 + ray * .46) * gas * brightness * intensity;
+  color += vec3(.025, .38, .80) * (flares.y * .68 + rimGlow * brightness * 1.10);
+  color += vec3(.18, .66, 1.0) * streak * brightness * 2.7;
+  color += vec3(.60, .98, 1.08) * (rimCore * brightness * 1.32 + flares.x * .83);
+  color += vec3(.014, .20, .22) * above * glow(altitude - .13, 8.0) * broadCurl * brightness;
 
-  vec3 color = vec3(.004, .010, .025);
-  color += vec3(.026, .12, .34) * haze;
-  color += vec3(.53, .73, 1.0) * (stars(screenUv * vec2(aspect, 1.0), 97.0) * .37
-    + stars(screenUv * vec2(aspect, 1.0) + 1.24, 175.0) * .17);
-  color *= mix(.18, 1.0, smoothstep(.86, 1.03, r));
-  color += vec3(.055, .26, .93) * (flame * 2.0 + ray * .31) * brightSide * intensity;
-  color += vec3(.28, .65, 1.0) * diskLight * 1.48;
-  color += vec3(.21, .63, 1.0) * beam;
-  color += vec3(.47, .82, 1.0) * rim * brightSide * .99;
-  color += vec3(.60, .87, 1.0) * pow(max(rim * brightSide, 0.0), 3.0) * .58;
+  if (radiation > 0.0 && altitude > 0.0 && x > .38) {
+    // Long rays shear away from the limb. Soft packets carry brightness
+    // up each ray and fade before the next packet begins.
+    float angle = x + plume * (.23 + .17 * plume);
+    float shower = noise(vec2(angle * 76.0, 6.2));
+    float threads = pow(shower, 5.0);
+    float phase = fract(time * .19 + noise(vec2(angle * 24.0, 2.2)));
+    float packet = glow(plume - phase * .66, 9.0) * pow(sin(phase * 3.14159), 2.0);
+    float reach = above * exp(-plume * 2.8) * brightness;
+    float corona = (.22 + .78 * broadCurl) * reach;
+    float rayGlow = threads * reach * (.38 + 2.5 * packet);
+    float burst = knots * packet * glow(plume - .12, 6.0) * above * brightness;
+    color += radiation * (vec3(.025, .16, .47) * corona
+      + vec3(.15, .53, 1.0) * rayGlow
+      + vec3(.15, .39, .70) * burst * .68);
+  }
   gl_FragColor = vec4(1.0 - exp(-color * 1.48), 1.0);
 }`
 
 const motionLevels = {
-  Still: { speed: 0, intensity: 1 },
-  Subtle: { speed: .75, intensity: 1 },
-  Vivid: { speed: 1.5, intensity: 1.45 },
+  Still: { speed: 0, intensity: 1, radiation: 0 },
+  Subtle: { speed: .75, intensity: 1, radiation: 0 },
+  Vivid: { speed: 1.5, intensity: 1.45, radiation: 0 },
+  Radiant: { speed: 1.65, intensity: 1.7, radiation: 1 },
 } as const
 
 type MotionLevel = keyof typeof motionLevels
 
-export function SolarCorona() {
+export function SolarCorona({ flareStyle = "streamers" }: { flareStyle?: SolarFlareStyle }) {
+  return <SolarCoronaScene key={flareStyle} flareStyle={flareStyle} />
+}
+
+function SolarCoronaScene({ flareStyle }: { flareStyle: SolarFlareStyle }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const settings = useRef<(level: MotionLevel) => void>(null)
   const [level, setLevel] = useState<MotionLevel>("Subtle")
@@ -127,8 +134,8 @@ export function SolarCorona() {
       const scene = new Scene()
       const camera = new OrthographicCamera()
       const geometry = new PlaneGeometry(2, 2)
-      const uniforms = { aspect: { value: 1 }, time: { value: 0 }, intensity: { value: 1 } }
-      const material = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false })
+      const uniforms = { aspect: { value: 1 }, time: { value: 0 }, intensity: { value: 1 }, radiation: { value: 0 } }
+      const material = new ShaderMaterial({ vertexShader, fragmentShader: fragmentShader(flareStyle), uniforms, depthTest: false, depthWrite: false, toneMapped: false })
       const screen = new Mesh(geometry, material)
       screen.frustumCulled = false
       scene.add(screen)
@@ -139,10 +146,19 @@ export function SolarCorona() {
       let previous = 0
       let onscreen = false
       let lost = false
+      let shaderFailed = false
+
+      renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+        shaderFailed = true
+        setReady(false)
+        console.error("Stellar limb shader failed to compile", gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment))
+      }
 
       function render() {
-        if (lost || disposed) return
-        uniforms.intensity.value = reduced.matches ? 1 : motionLevels[preference].intensity
+        if (lost || disposed || shaderFailed) return
+        const preset = motionLevels[reduced.matches ? "Still" : preference]
+        uniforms.intensity.value = preset.intensity
+        uniforms.radiation.value = preset.radiation
         renderer.render(scene, camera)
       }
 
@@ -152,13 +168,13 @@ export function SolarCorona() {
           previous = now
           render()
         }
-        frame = requestAnimationFrame(tick)
+        if (!shaderFailed) frame = requestAnimationFrame(tick)
       }
 
       function updateAnimation() {
         cancelAnimationFrame(frame)
         previous = 0
-        if (lost || disposed || document.hidden || !onscreen) return
+        if (lost || disposed || shaderFailed || document.hidden || !onscreen) return
         if (reduced.matches || preference === "Still") render()
         else frame = requestAnimationFrame(tick)
       }
@@ -187,9 +203,10 @@ export function SolarCorona() {
 
       function onContextRestored() {
         lost = false
+        shaderFailed = false
         resize()
         updateAnimation()
-        setReady(true)
+        setReady(!shaderFailed)
       }
 
       cleanup = () => {
@@ -217,7 +234,7 @@ export function SolarCorona() {
       size.observe(target)
       visibility.observe(target)
       resize()
-      setReady(true)
+      setReady(!shaderFailed)
     }
 
     void initialize(element).catch(() => cleanup?.())
@@ -225,10 +242,10 @@ export function SolarCorona() {
       disposed = true
       cleanup?.()
     }
-  }, [])
+  }, [flareStyle])
 
   return <>
-    <div className="hero-art" aria-hidden="true"><canvas ref={canvas} className="solar-canvas" data-ready={ready} /></div>
+    <div className="hero-art" data-ready={ready} aria-hidden="true"><canvas ref={canvas} className="solar-canvas" /></div>
     {ready && <div className="solar-controls" role="group" aria-label="Solar motion">
       {(Object.keys(motionLevels) as MotionLevel[]).map((option) => <button type="button" key={option} aria-pressed={option === level} onClick={() => {
         setLevel(option)

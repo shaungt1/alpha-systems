@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react"
 import { Pause, Play } from "lucide-react"
+import { AuroraText } from "@/components/ui/aurora-text"
 
 const headlines = [
   { first: "Forward Thinking.", lead: "Forward", accent: "Engineering." },
@@ -27,9 +28,9 @@ function ScrambleWord({ word, animate }: { word: string; animate: boolean }) {
   const letters = Array.from(word)
   return <em className="headline-emphasis">
     <span className="headline-word-size">{word}</span>
-    <span className="headline-word-display">{!animate || frame === 0 || frame === 8 ? word : letters.map((letter, index) => {
+    <span className="headline-word-display"><AuroraText>{!animate || frame === 0 || frame === 8 ? word : letters.map((letter, index) => {
       return index < (frame / 8) * letters.length || letter === "." ? letter : glyphs[(index * 17 + frame * 11) % glyphs.length]
-    }).join("")}</span>
+    }).join("")}</AuroraText></span>
   </em>
 }
 
@@ -52,23 +53,23 @@ export function HeroHeadline() {
         setIndex((value) => (value + 1) % headlines.length)
         setHasAdvanced(true)
         schedule()
-      }, 12000)
+      }, 5000)
     }
     schedule()
     document.addEventListener("visibilitychange", schedule)
     return () => { window.clearTimeout(timeout); document.removeEventListener("visibilitychange", schedule) }
   }, [onscreen, paused, reduced])
 
-  return <div className="headline-block">
+  return <div className="headline-block" data-aurora-active={onscreen && !paused && !reduced}>
     <h1 ref={heading} className="hero-headline">
       <span className="sr-only">Alpha Systems, Applied AI and Advanced Software Engineering</span>
       <span className="headline-space" aria-hidden="true">Forward Thinking.<br />Forward Engineering.</span>
       <AnimatePresence initial={false}>
         <motion.span aria-hidden="true" className="headline-phrase" key={index}
-          initial={reduced ? false : { opacity: 0, filter: "blur(6px)", transform: "translateY(10px)" }}
+          initial={reduced ? false : { opacity: 0, filter: "blur(4px)", transform: "translateY(7px)" }}
           animate={{ opacity: 1, filter: "blur(0px)", transform: "translateY(0px)" }}
-          exit={reduced ? undefined : { opacity: 0, filter: "blur(5px)", transform: "translateY(-9px)" }}
-          transition={{ duration: reduced ? 0 : .55, ease: "easeOut" }}>
+          exit={reduced ? undefined : { opacity: 0, filter: "blur(3px)", transform: "translateY(-6px)" }}
+          transition={{ duration: reduced ? 0 : .25, ease: "easeOut" }}>
           {line.first}<br />{line.lead && <>{line.lead} </>}<ScrambleWord word={line.accent} animate={hasAdvanced && !reduced && !paused} />
         </motion.span>
       </AnimatePresence>
