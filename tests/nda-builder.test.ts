@@ -1,0 +1,86 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { POST as nda } from "@/app/api/nda/route"
+import { POST as builder } from "@/app/api/builder/route"
+import { formRequest, jsonRequest, mockNetwork, pdfBytes, setEnv, uuid } from "./helpers"
+
+const person = { name: "Sam Founder", title: "CEO", company: "Startup Co", email: "sam@startup.co", phone: "555-0101" }
+const ndaForm = (fields: Record<string, unknown>, file?: File) => {
+  const form = new FormData()
+  form.append("request", JSON.stringify({ id: uuid(), source: "Project Builder", ...person, ...fields }))
+  if (file) form.append("nda", file)
+  return form
+}
+
+describe("POST /api/nda", () => {
+  beforeEach(setEnv)
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("ours: executes our NDA, emails the client and notifies nda@", async () => {
+    const net = mockNetwork()
+    const res = await nda(formRequest("/api/nda", ndaForm({ path: "ours", signature: "sam founder", consent: true, scrolled: true })))
+    const body = await res.json()
+    expect(res.status, JSON.stringify(body)).toBe(200)
+    expect(Buffer.from(body.pdf, "base64").subarray(0, 5).toString()).toBe("%PDF-")
+    expect(net.records[0]).toMatchObject({ type: "nda" })
+    expect(net.records[0].record.Status).toBe("Executed — sent to client")
+    expect(net.emails[0].to).toEqual(["sam@startup.co"])
+    expect(net.emails[0].attachments).toHaveLength(1)
+    expect(net.emails[1].to).toEqual(["nda@alphasystems.io"])
+    expect(net.emails[1].subject).toMatch(/^🔐✅ NDA SENT!! — Startup Co/)
+  })
+
+  it("ours: refuses to sign without scrolling or with the wrong name", async () => {
+    mockNetwork()
+    expect((await nda(formRequest("/api/nda", ndaForm({ path: "ours", signature: "Sam Founder", consent: true, scrolled: false })))).status).toBe(422)
+    expect((await nda(formRequest("/api/nda", ndaForm({ path: "ours", signature: "Bob", consent: true, scrolled: true })))).status).toBe(422)
+  })
+
+  it("theirs: stores their file, alerts nda@ and confirms", async () => {
+    const net = mockNetwork()
+    const res = await nda(formRequest("/api/nda", ndaForm({ path: "theirs", note: "Please sign" }, new File([pdfBytes()], "our-nda.pdf"))))
+    expect(res.status).toBe(200)
+    expect(net.records[0].files[0].filename).toMatch(/^client-nda-startup-co-.*\.pdf$/)
+    expect(net.emails[0].subject).toMatch(/^‼️🔐 NDA REQUEST — ACTION NEEDED!! — Startup Co/)
+    expect(net.emails[0].attachments![0].filename).toMatch(/\.pdf$/)
+    expect(net.emails[1].to).toEqual(["sam@startup.co"])
+  })
+
+  it("theirs: requires a file", async () => {
+    mockNetwork()
+    expect((await nda(formRequest("/api/nda", ndaForm({ path: "theirs" })))).status).toBe(422)
+  })
+})
+
+describe("POST /api/builder", () => {
+  beforeEach(setEnv)
+  afterEach(() => vi.unstubAllGlobals())
+
+  const brief = { purpose: "Build an AI assistant", industry: "Healthcare", notes: "MVP first", roadmap: ["Discovery", "Prototype"], openQuestions: "Data access?", groups: [{ question: "What should it do?", options: ["Answer questions"] }], parameters: { start: "Within 1 month", targetCompletion: "", investment: { label: "$25k–$50k" }, resources: ["Data"], requirements: ["HIPAA"] } }
+
+  it("emails the PDF, alerts builder@, saves the lead, joins the list and creates an account", async () => {
+    const net = mockNetwork()
+    const res = await builder(jsonRequest("/api/builder", { id: uuid(), name: "Lee Lead", email: "Lee@Example.com", company: "LeadCo", optIn: true, createAccount: true, brief, steps: ["Intake", "Agent", "Review"], diagram: null }))
+    const body = await res.json()
+    expect(res.status, JSON.stringify(body)).toBe(200)
+    expect(Buffer.from(body.pdf, "base64").subarray(0, 5).toString()).toBe("%PDF-")
+    expect(net.records.map((r) => r.type)).toEqual(["builder", "mailing", "account"])
+    expect(net.records[0].files.map((f) => f.filename)).toEqual([expect.stringMatching(/\.pdf$/), expect.stringMatching(/\.json$/)])
+    expect(net.emails[0].to).toEqual(["lee@example.com"])
+    expect(net.emails[1].to).toEqual(["builder@alphasystems.io"])
+    expect(net.emails[1].subject).toMatch(/^🧭🔥 NEW PROJECT BLUEPRINT — Lee Lead · LeadCo — FOLLOW UP!/)
+    expect(res.headers.get("set-cookie")).toContain("alpha_session=")
+  })
+
+  it("skips the list and account when unchecked", async () => {
+    const net = mockNetwork()
+    const res = await builder(jsonRequest("/api/builder", { id: uuid(), name: "Lee", email: "lee@example.com", optIn: false, createAccount: false, brief, steps: [] }))
+    expect(res.status).toBe(200)
+    expect(net.records.map((r) => r.type)).toEqual(["builder"])
+    expect(res.headers.get("set-cookie")).toBeNull()
+  })
+
+  it("requires name and email", async () => {
+    mockNetwork()
+    expect((await builder(jsonRequest("/api/builder", { id: uuid(), name: "", email: "x", brief }))).status).toBe(422)
+  })
+})

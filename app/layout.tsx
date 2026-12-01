@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { SiteFooter, SiteHeader } from "@/components/site-shell"
+import { alphaMarks } from "@/lib/brand-marks"
 import { brand } from "@/lib/site"
 import "./globals.css"
 import "./alpha.css"
@@ -10,7 +11,13 @@ export const metadata: Metadata = {
   title: { default: "Alpha Systems | Applied AI & Systems Engineering", template: "%s | Alpha Systems" },
   description: brand.description,
   applicationName: brand.name,
-  icons: { icon: "/alpha-one.svg", shortcut: "/alpha-one.svg" },
+  icons: {
+    icon: [
+      { url: alphaMarks.plain.dark, type: "image/png", sizes: "512x512" },
+      { url: alphaMarks.plain.light, type: "image/png", sizes: "512x512", media: "(prefers-color-scheme: light)" },
+    ],
+    shortcut: alphaMarks.plain.dark,
+  },
   openGraph: { type: "website", siteName: brand.name, description: brand.description },
 }
 

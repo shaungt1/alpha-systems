@@ -1,3 +1,5 @@
+import { alphaMarks } from "@/lib/brand-marks"
+
 const trajectory = "M65 96 C167 96 185 39 355 39 S477 99 645 99 S795 40 935 40"
 const phases = [
   ["Discover", "Find the problem worth solving", 65, 96],
@@ -27,7 +29,7 @@ export function MissionSchematic() {
       <path className="mission-wire" d={inbound} /><path className="mission-wire" d={outbound} />
       <path className="diagram-runner" d={inbound} pathLength="100" /><path className="diagram-runner" d={outbound} pathLength="100" />
       <circle cx="219" cy="131" r="29" className="mission-hub"/>
-      <image href="/alpha-one.svg" x="197" y="109" width="44" height="44"/>
+      <image href={alphaMarks.plain.dark} x="197" y="109" width="44" height="44"/>
       <g className="mission-points">
         <circle cx="66" cy="51" r="5"/><text x="66" y="34" textAnchor="middle">DATA</text>
         <circle cx="66" cy="131" r="5"/><text x="66" y="114" textAnchor="middle">TEAMS</text>

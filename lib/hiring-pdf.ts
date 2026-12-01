@@ -24,7 +24,7 @@ function linesFor(text: string, font: PDFFont, size: number, width: number) {
   return lines
 }
 
-export async function hiringPdf(title: string, reference: string, signedAt: Date, sections: PdfSection[]) {
+export async function hiringPdf(title: string, reference: string, signedAt: Date, sections: PdfSection[], figure?: { png: Uint8Array; caption: string }) {
   const document = await PDFDocument.create({ updateMetadata: false })
   document.setTitle(title)
   document.setAuthor("Alpha Systems | Pritchard Company LLC")
@@ -47,8 +47,9 @@ export async function hiringPdf(title: string, reference: string, signedAt: Date
 
   function header() {
     page.drawRectangle({ x: 0, y: 696, width: 612, height: 96, color: navy })
-    page.drawText("ALPHA SYSTEMS  /  PRITCHARD COMPANY LLC", { x: left, y: 754, size: 9, font: bold, color: rgb(.58,.84,1) })
-    page.drawText(title, { x: left, y: 722, size: 21, font: bold, color: rgb(1,1,1) })
+    page.drawText("ALPHA SYSTEMS", { x: left, y: 758, size: 12, font: bold, color: rgb(.58,.84,1) })
+    page.drawText("AI AND ADVANCED ENGINEERING", { x: left, y: 745, size: 7.5, font: regular, color: rgb(.72,.8,.88) })
+    page.drawText(title, { x: left, y: 716, size: title.length > 48 ? 16 : 20, font: bold, color: rgb(1,1,1) })
     y = 670
   }
 
@@ -66,11 +67,19 @@ export async function hiringPdf(title: string, reference: string, signedAt: Date
     }
     y -= 11
   }
+  if (figure) {
+    nextPage()
+    const image = await document.embedPng(figure.png)
+    const scale = Math.min(width / image.width, (y - 90) / image.height, 1)
+    page.drawText(figure.caption, { x: left, y, size: 11, font: bold, color: blue })
+    page.drawImage(image, { x: left, y: y - 16 - image.height * scale, width: image.width * scale, height: image.height * scale })
+  }
   const pages = document.getPages()
   pages.forEach((sheet, index) => {
     sheet.drawLine({ start: { x: left, y: 47 }, end: { x: left + width, y: 47 }, thickness: .7, color: rgb(.8, .86, .9) })
-    sheet.drawText(reference, { x: left, y: 30, size: 8.5, font: regular, color: slate })
-    sheet.drawText(`${index + 1} / ${pages.length}`, { x: 527, y: 30, size: 8.5, font: regular, color: slate })
+    sheet.drawText("Alpha Systems · AI and Advanced Engineering — Pritchard Company, LLC · (941) 529-6467", { x: left, y: 33, size: 7, font: regular, color: slate })
+    sheet.drawText(reference, { x: left, y: 22, size: 7, font: regular, color: slate })
+    sheet.drawText(`Page ${index + 1} of ${pages.length}`, { x: 510, y: 22, size: 7, font: regular, color: slate })
   })
   return Buffer.from(await document.save()).toString("base64")
 }

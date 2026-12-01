@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
   const body = await boundedBody(request, 700)
   if (!body) return reply({ error: "Check the access code and try again." }, 400)
   const { code } = await new Response(new Uint8Array(body)).json().catch(() => ({}))
-  if (typeof code !== "string" || !sameText(code.trim(), settings.code)) return reply({ error: "That access code didn’t match." }, 401)
+  if (typeof code !== "string" || !sameText(code.trim().toUpperCase(), settings.code.toUpperCase())) return reply({ error: "That access code didn’t match." }, 401)
   const response = reply({ unlocked: true })
   response.cookies.set(careersCookie, sessionValue(Date.now() + accessSeconds * 1000, settings), { httpOnly: true, sameSite: "strict", secure: request.nextUrl.protocol === "https:", path: "/api/careers", maxAge: accessSeconds })
   return response

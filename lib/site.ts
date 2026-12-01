@@ -5,6 +5,16 @@ export const brand = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://alphasystems.io",
 }
 
+export const company = {
+  name: "Alpha Systems",
+  tagline: "AI and Advanced Engineering",
+  legal: "Pritchard Company, LLC",
+  phone: "(941) 529-6467",
+  phoneHref: "tel:+19415296467",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://alphasystems.io",
+  meetingUrl: process.env.NEXT_PUBLIC_MEETING_URL || "https://meet.jit.si/AlphaSystems-Briefing-Room",
+}
+
 export const contact = {
   general: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@alphasystems.io",
   briefings: process.env.NEXT_PUBLIC_BRIEFINGS_EMAIL || "briefings@alphasystems.io",
