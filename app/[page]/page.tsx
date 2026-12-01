@@ -9,10 +9,11 @@ import { NdaRequest } from "@/components/nda-request"
 import { CareersApplication } from "@/components/careers-application"
 import { ServicesCatalog } from "@/components/services-catalog"
 import { AboutMission } from "@/components/about-mission"
+import { ConceptGallery } from "@/components/concept-gallery"
 import { PageBanner, PageCTA, TextCards } from "@/components/site-content"
 import { Reveal } from "@/components/reveal"
 import { GlowingEffect } from "@/components/ui/glowing-effect"
-import { audiences, industries, pages, platforms, solutions } from "@/lib/page-content"
+import { audiences, industries, pages, solutions } from "@/lib/page-content"
 import { company, contact, engagements, services } from "@/lib/site"
 
 type Slug = keyof typeof pages
@@ -74,12 +75,7 @@ function PageContent({ page }: { page: Slug }) {
       <div className="actions"><Link className="action outline" href="/concepts">Explore product concepts</Link><Link className="action outline" href="/industries">Browse industries</Link></div>
       <PageCTA title="Have a system in mind?" href="/project-builder" label="Explore your idea">Use the Project Builder to sketch requirements and connections.</PageCTA>
     </>
-    case "concepts": return <>
-      <div className="card-grid trio">{platforms.map(([title, area, text, approach]) => <Reveal key={title} className="glass content-card spectral-card">
-        <span className="topic-tag">{area}</span><h2>{title}</h2><p>{text}</p><p>{approach}</p>
-        <Link className="text-link" href={title === "α1 Project Builder" ? "/project-builder" : "/contact"}>{title === "α1 Project Builder" ? "Open Project Builder" : "Discuss the concept"}</Link>
-      </Reveal>)}</div>
-    </>
+    case "concepts": return <ConceptGallery />
     case "research": return <><TextCards items={[
       ["Applied AI evaluation", "Compare models and agent behavior against representative examples, meaningful measures, and real operating constraints."],
       ["Feasibility & technical audits", "Investigate data access, integration contracts, architecture, privacy, and what it would take to build."],

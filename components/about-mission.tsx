@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Boxes, Radar, Settings2, ShieldCheck } from "lucide-react"
 import { MissionDisplay } from "@/components/mission-display"
 import { Reveal } from "@/components/reveal"
+import { SpaceBackdrop } from "@/components/site-content"
 import styles from "./about-mission.module.css"
 
 const principles = [
@@ -14,11 +15,14 @@ export function AboutMission() {
   return (
     <div className={`shell ${styles.page}`}>
       <section aria-labelledby="about-heading">
-        <Reveal className={styles.intro}>
-          <p className="eyebrow">Our Mission</p>
-          <h1 id="about-heading">Help Organizations Put Intelligence to Work.</h1>
-          <p>Alpha Systems is a veteran-owned AI engineering consultancy and forward-deployed R&amp;D firm. We connect people, knowledge, and technology so teams can put AI to work in daily operations.</p>
-        </Reveal>
+        <div className="about-orbit">
+          <SpaceBackdrop />
+          <Reveal className={styles.intro}>
+            <p className="eyebrow">Our Mission</p>
+            <h1 id="about-heading">Help Organizations Put Intelligence to Work.</h1>
+            <p>Alpha Systems is a veteran-owned AI engineering consultancy and forward-deployed R&amp;D firm. We connect people, knowledge, and technology so teams can put AI to work in daily operations.</p>
+          </Reveal>
+        </div>
         <MissionDisplay />
       </section>
       <section aria-labelledby="about-story" className={styles.story}>

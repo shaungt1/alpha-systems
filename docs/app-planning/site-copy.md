@@ -38,7 +38,7 @@ Education, government and defense administration, startups, healthcare, private-
 
 ## Concepts, case studies, and team
 
-Concepts are Alpha Systems product and engineering explorations. Each card describes the problem and the system idea. Case Studies uses capability badges and a contact link for relevant examples. The team directory replaces the personal résumé with names and the supplied leadership roles.
+Concepts are representative AI and engineering use cases. Each card opens a brief covering the business goal, what a pilot would measure, the application, core technologies, and the AI approach. Case Studies uses capability badges and a contact link for relevant examples. The team directory replaces the personal résumé with names and the supplied leadership roles.
 
 ## Contact
 

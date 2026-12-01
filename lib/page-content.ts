@@ -4,7 +4,7 @@ export const pages = {
   solutions: ["AI solutions for real workflows", "Explore operating patterns for enterprise knowledge, governed agents, workflow automation, private models, and edge computer vision."],
   research: ["Research & innovation", "Test ideas against real constraints before you build. We turn uncertainty into evidence, prototypes, and engineering decisions."],
   "case-studies": ["Case studies", "Ask Alpha Systems for engineering examples relevant to your industry, technical constraints, and project goals."],
-  concepts: ["Product and engineering concepts", "Explore the problems and technical questions behind Alpha Systems’ software, applied AI, and connected-hardware concepts."],
+  concepts: ["Product and engineering concepts", "Explore applied AI and engineering use cases, the technology behind them, and how a pilot could validate each one."],
   industries: ["AI and engineering by industry", "Explore technical services for education, government, startups, healthcare, energy, financial services, and private-sector teams."],
   about: ["Our mission", "Help organizations make better use of the knowledge, systems, and people they already have."],
   team: ["Meet the Alpha Systems team", "Meet the people behind Alpha Systems’ engineering and product design work."],
@@ -19,18 +19,6 @@ export const pages = {
   accessibility: ["Accessibility", "We aim to make the website and project planning experience usable across devices and input methods."],
   "edge-cases": ["Edge cases", "Ask for examples relevant to your operating environment, constraints, and engineering goals."],
 } as const
-
-export const platforms = [
-  ["Syncrio", "Knowledge & workflow", "A workspace concept for finding internal information and turning it into coordinated work.", "Explore permission-aware search, source references, and lightweight task handoffs."],
-  ["C.H.I.P.", "Private assistants", "A voice-first workspace for people who want help without sending every interaction to a remote service.", "Explore local speech processing, tool permissions, and explicit approval for actions."],
-  ["NeuroFlo", "Healthcare workflows", "A concept for organizing clinical documentation and coding work for staff review.", "Explore traceability between source notes, suggested codes, and the human review queue."],
-  ["Melo", "Learning & music", "An interactive piano and composition concept that connects practice, notation, and audio.", "Explore transcription and feedback that stay in step with the player."],
-  ["CreatorFlow", "Creative production", "A concept for organizing scripts, storyboards, and media as a project evolves.", "Explore how to carry creative decisions and assets across production stages."],
-  ["LUMNI", "Product exploration", "An Alpha Systems product concept available for discussion with the team.", "Discuss the intended users, constraints, and feasibility questions directly."],
-  ["Worship.io", "Community software", "A faith-oriented platform concept for coordinating digital resources and participation.", "Explore accessible interfaces and roles for community contributors."],
-  ["Ember / Embermark", "Connected devices", "A concept for connecting intelligent devices to the people responsible for them.", "Explore local processing, device identity, and a dependable telemetry path."],
-  ["α1 Project Builder", "Engineering planning", "A guided workspace for turning an idea into a preliminary system blueprint.", "Connect requirements, technical choices, and a delivery outline before an engineering discussion."],
-] as const
 
 export const solutions = [
   ["Knowledge assistants with traceable answers", "Give staff a way to search approved materials and see the sources behind each answer. Evaluate whether the assistant finds the right evidence before relying on answer quality alone.", "knowledge"],
