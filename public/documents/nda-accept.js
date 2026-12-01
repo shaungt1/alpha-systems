@@ -8,7 +8,7 @@
 //   NDA_FROM_EMAIL               a sender on a domain verified in Resend, e.g. "Alpha Systems <legal@yourdomain.com>"
 //   NDA_NOTIFY_EMAIL             the inbox that receives Alpha Systems' own copy
 
-const crypto = require("crypto");
+import { createHash } from "node:crypto";
 
 const DOC_TYPES = {
   "client-mutual-nda": { label: "Mutual Non-Disclosure Agreement", required: ["name", "email"] },
@@ -27,7 +27,7 @@ function limited(ip) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "method" });
   const ip = clip((req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim(), 64);
   if (limited(ip)) return res.status(429).json({ ok: false, error: "rate" });
@@ -59,7 +59,7 @@ module.exports = async function handler(req, res) {
     ip_address: ip,
     user_agent: clip(b.userAgent, 400),
     page_url: clip(b.pageUrl, 300),
-    copy_sha256: crypto.createHash("sha256").update(copy).digest("hex"),
+    copy_sha256: createHash("sha256").update(copy).digest("hex"),
     signed_copy_html: copy,
   };
 
@@ -99,7 +99,7 @@ module.exports = async function handler(req, res) {
       }),
     });
     emailed = er.ok;
-  } catch (e) {
+  } catch {
     emailed = false;
   }
   if (saved.id) {
@@ -110,4 +110,4 @@ module.exports = async function handler(req, res) {
     }).catch(() => {});
   }
   return res.status(200).json({ ok: true, emailed, id: saved.id });
-};
+}
