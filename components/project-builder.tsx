@@ -10,6 +10,8 @@ import { QRCodeSVG } from "qrcode.react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { mailDraft } from "@/components/inquiry-form"
+import { NdaRequest } from "@/components/nda-request"
+import { BlueprintCapture } from "@/components/blueprint-capture"
 import { brand, contact } from "@/lib/site"
 import { compileBrief, discovery, downloadFile, draftKey, initialSteps, newIntake, toggleChoice, type BlueprintStep, type Intake, type Item, type Parameters } from "@/lib/project-builder"
 
@@ -30,7 +32,7 @@ const contactUrl = new URL("/contact", brand.url).toString()
 
 export function ProjectBuilderEntry() {
   const search = useSearchParams()
-  return <ProjectBuilder key={search.get("purpose") ?? ""} suggested={search.get("purpose") ?? ""} />
+  return <ProjectBuilder key={search.get("purpose") ?? ""} suggested={search.get("purpose") ?? ""} resumeExport={search.get("resume") === "export"} />
 }
 
 function ChoiceButtons({ options, selected, select }: { options: Item[]; selected: string[]; select: (id: string) => void }) {
@@ -53,16 +55,33 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
   return <section className="glass builder-panel"><h2>{title}</h2>{children}</section>
 }
 
-function ProjectBuilder({ suggested }: { suggested: string }) {
-  const [stage, setStage] = useState(0)
-  const [intake, setIntake] = useState(() => newIntake(discovery.branches.some((branch) => branch.id === suggested) ? suggested : ""))
+const pendingKey = "alpha-builder-pending"
+type Pending = { intake: Intake; steps: BlueprintStep[]; diagram: string | null }
+
+/** Returning from "Continue with Google": restore the blueprint so the download dialog can reopen. */
+function takePending(resumeExport: boolean): Pending | null {
+  if (!resumeExport || typeof window === "undefined") return null
+  try {
+    const raw = sessionStorage.getItem(pendingKey)
+    sessionStorage.removeItem(pendingKey)
+    const saved = raw ? (JSON.parse(raw) as Pending) : null
+    return saved && discovery.branches.some(({ id }) => id === saved.intake?.purpose) ? saved : null
+  } catch { return null }
+}
+
+function ProjectBuilder({ suggested, resumeExport }: { suggested: string; resumeExport: boolean }) {
+  const [pending] = useState(() => takePending(resumeExport))
+  const [stage, setStage] = useState(pending ? 5 : 0)
+  const [intake, setIntake] = useState(() => pending?.intake ?? newIntake(discovery.branches.some((branch) => branch.id === suggested) ? suggested : ""))
   const [expanded, setExpanded] = useState<string[]>([])
-  const [steps, setSteps] = useState<BlueprintStep[]>([])
+  const [steps, setSteps] = useState<BlueprintStep[]>(() => pending?.steps ?? [])
   const [view, setView] = useState<View>("Diagram")
   const [locked, setLocked] = useState(false)
   const [paused, setPaused] = useState(false)
   const [status, setStatus] = useState("")
   const [newStep, setNewStep] = useState("")
+  const [diagram, setDiagram] = useState<string | null>(() => pending?.diagram ?? null)
+  const autoCapture = Boolean(pending)
   const qr = useRef<SVGSVGElement>(null)
   const reduced = useReducedMotion()
   const branch = discovery.branches.find(({ id }) => id === intake.purpose)
@@ -70,6 +89,22 @@ function ProjectBuilder({ suggested }: { suggested: string }) {
   const params = intake.parameters
   const today = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
   const invalidDeadline = Boolean(params.deadline && params.deadline < today)
+
+  function rememberForGoogle() {
+    try { sessionStorage.setItem(pendingKey, JSON.stringify({ intake, steps, diagram })) }
+    catch { try { sessionStorage.setItem(pendingKey, JSON.stringify({ intake, steps, diagram: null })) } catch {} }
+  }
+
+  async function exportStage() {
+    const flow = document.querySelector<HTMLElement>(".react-flow")
+    if (flow) {
+      try {
+        const { toPng } = await import("html-to-image")
+        setDiagram(await toPng(flow, { backgroundColor: "#07111c", pixelRatio: 1.5, cacheBust: true }))
+      } catch { setDiagram(null) }
+    }
+    go(5)
+  }
 
   function go(next: number) {
     setStatus("")
@@ -154,7 +189,7 @@ function ProjectBuilder({ suggested }: { suggested: string }) {
   return (
     <section className="builder-surface">
       <div className="shell builder-main">
-        <div className="builder-top"><p className="eyebrow">α1 Project Builder</p><Link className="quiet-button" href="/nda"><ShieldCheck size={17} /> NDA & help</Link></div>
+        <div className="builder-top"><p className="eyebrow">α1 Project Builder</p><NdaRequest source="Project Builder"><ShieldCheck size={17} /> NDA & help</NdaRequest></div>
         {stage >= 1 && stage <= 3 && <ol className="stepper" aria-label="Planning progress">{stageLabels.map((label, index) => <li key={label} aria-current={stage === index + 1 ? "step" : undefined}>{stage > index + 1 ? <button onClick={() => go(index + 1)}><Check size={17} />{label}</button> : <span><b>{index + 1}</b>{label}</span>}</li>)}</ol>}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={stage}
@@ -170,7 +205,7 @@ function ProjectBuilder({ suggested }: { suggested: string }) {
                 <div className="glass content-card"><Network /><h3>Explore a solution</h3><p>See a conceptual workflow you can refine.</p></div>
                 <div className="glass content-card"><FileDown /><h3>Take your plan</h3><p>Download the blueprint whenever you’re ready.</p></div>
               </div>
-              <div className="glass privacy-note"><ShieldCheck size={22} /><div><strong>You control what you share.</strong><p>Keep confidential material, credentials, and sensitive personal data out of this experience. <Link href="/nda">Request an NDA</Link> before sharing protected information.</p></div></div>
+              <div className="glass privacy-note"><ShieldCheck size={22} /><div><strong>You control what you share.</strong><p>Keep confidential material, credentials, and sensitive personal data out of this experience. <NdaRequest source="Project Builder" className="text-link">Request an NDA</NdaRequest> before sharing protected information.</p></div></div>
               <div className="actions builder-actions"><button className="action primary" onClick={() => go(1)}>Start building my project</button><button className="action outline" onClick={resumeDraft}>Resume saved draft</button><button className="quiet-button" onClick={clearDraft}>Clear saved draft</button></div>
             </>}
             {stage === 1 && <>
@@ -229,14 +264,14 @@ function ProjectBuilder({ suggested }: { suggested: string }) {
                 {view === "Roadmap" && <div className="workspace-pane"><ol className="roadmap">{brief.roadmap.map((item) => <li key={item}>{item}</li>)}</ol></div>}
                 {view === "Project brief" && <div className="workspace-pane"><h2>Planning summary</h2><pre>{summaryText()}</pre></div>}
               </div>
-              <div className="builder-actions spread"><button className="action outline" onClick={() => go(3)}>Back to parameters</button><button className="action primary" onClick={() => go(5)}>Connect & export</button></div>
+              <div className="builder-actions spread"><button className="action outline" onClick={() => go(3)}>Back to parameters</button><button className="action primary" onClick={exportStage}>Connect & export</button></div>
             </>}
             {stage === 5 && brief && <>
-              <p className="builder-lead">Download a copy or start an email with our engineering team.</p>
+              <p className="builder-lead">Your blueprint is ready. Download it as a branded PDF — we’ll email you a copy and our engineers can walk through it with you.</p>
               <div className="card-grid">
                 <Panel title="Take your blueprint">
-                  <p>Save a readable brief or a structured copy with the diagram layout and project parameters.</p>
-                  <div className="actions"><button className="action primary" onClick={() => downloadFile("alpha-project-brief.txt", summaryText(), "text/plain;charset=utf-8")}>Download brief</button><button className="action outline" onClick={() => downloadFile("alpha-project-blueprint.json", JSON.stringify({ version: 1, ...brief, steps }, null, 2), "application/json")}>Export JSON</button></div>
+                  <p>Get a polished PDF of your plan{diagram ? ", including your solution diagram" : ""}, or export the raw data.</p>
+                  <div className="actions"><BlueprintCapture autoOpen={autoCapture} onBeforeGoogle={rememberForGoogle} payload={() => ({ brief, steps: steps.map((step) => step.label), diagram })} /><button className="action outline" onClick={() => downloadFile("alpha-project-brief.txt", summaryText(), "text/plain;charset=utf-8")}>Text brief</button><button className="quiet-button" onClick={() => downloadFile("alpha-project-blueprint.json", JSON.stringify({ version: 1, ...brief, steps }, null, 2), "application/json")}>Export JSON</button></div>
                 </Panel>
                 <Panel title="Talk through the plan">
                   <p>Start a consultation request. Attach your brief if you choose to share it.</p>

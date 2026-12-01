@@ -77,28 +77,3 @@ export function authorized(token?: string) {
   const expiry = Number(token.split(".")[0])
   return expiry > Date.now() && sameText(token, sessionValue(expiry, settings))
 }
-
-export type Attachment = { filename: string; content: string }
-type EmailMessage = { to: string; subject: string; text: string; reply_to?: string; attachments?: Attachment[] }
-
-export function mailSettings() {
-  const key = process.env.RESEND_API_KEY?.trim()
-  const from = process.env.TRANSACTIONAL_FROM?.trim()
-  return key && from ? { key, from } : null
-}
-
-export async function deliver(message: EmailMessage, id: string) {
-  const settings = mailSettings()
-  if (!settings) return { ok: false, status: 503 }
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${settings.key}`, "Content-Type": "application/json", "Idempotency-Key": id },
-      body: JSON.stringify({ ...message, from: settings.from, to: [message.to] }),
-      signal: AbortSignal.timeout(12000),
-      cache: "no-store",
-    })
-    const result: { id?: string } | null = response.ok ? await response.json().catch(() => null) : null
-    return { ok: Boolean(response.ok && result?.id), status: response.status }
-  } catch { return { ok: false, status: 502 } }
-}

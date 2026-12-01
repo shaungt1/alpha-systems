@@ -1,11 +1,13 @@
-# For Sean — Email setup to-do
+# For Shaun — Email setup to-do
+
+> **Superseded by [2026-11-30-forms-email-system.md](2026-11-30-forms-email-system.md).**
 
 November 28, 2026
 
 ## What I need from you
 
 - [ ] Confirm the domain and where you manage DNS for `alphasystems.io`.
-- [ ] Confirm the primary careers destination `sean@alphasystems.io`, backup `seanpritchard1@gmail.com`, and the inbox that should receive general contact messages. Both careers inboxes should be private and protected with MFA. The primary and backup mailing addresses are configured server-side.
+- [ ] Confirm the primary careers destination `shaun@alphasystems.io`, backup `shaunpritchard1@gmail.com`, and the inbox that should receive general contact messages. Both careers inboxes should be private and protected with MFA. The primary and backup mailing addresses are configured server-side.
 - [ ] Confirm where each primary inbox actually terminates. If the domain address forwards to the same Gmail account, the backup bypasses a forwarding failure but does not provide a separate mailbox.
 - [ ] Choose the public reply-to address for applicant questions and confirm which intake addresses you want visible on the site.
 - [ ] Add the needed ImprovMX aliases and send a test message from another mailbox. Use the inbound DNS records shown in your ImprovMX dashboard. If Google Workspace or another provider already receives mail for the root domain, review the existing MX records before replacing them. [ImprovMX setup](https://improvmx.com/guides/getting-started-with-improvmx)

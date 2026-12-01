@@ -2,6 +2,7 @@
 
 import { useId, useRef, type CSSProperties } from "react"
 import { useInView } from "motion/react"
+import { alphaMarks } from "@/lib/brand-marks"
 
 const inputs = [
   { name: "DATA", y: 51, labelY: 32, wire: "M66 51H120Q137 51 147 68L193 117", delay: .10, duration: .86 },
@@ -59,7 +60,7 @@ export function MissionSchematic() {
         ))}
         <circle cx="219" cy="131" r="29" className="mission-hub" />
         <circle cx="219" cy="131" r="33" className="mission-hub-flare" style={timing(.96, .76)} />
-        <image href="/alpha-one.svg" x="197" y="109" width="44" height="44" />
+        <image href={alphaMarks.plain.dark} x="197" y="109" width="44" height="44" />
         {inputs.map(({ name, y, labelY, delay }) => (
           <g className="mission-node" key={name} style={timing(delay)}>
             <circle className="mission-node-ring" cx="66" cy={y} r="9" />

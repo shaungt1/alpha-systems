@@ -5,13 +5,15 @@ import { notFound } from "next/navigation"
 import { BookOpen, Layers3, Mail, ShieldCheck } from "lucide-react"
 import { Architecture } from "@/components/architecture"
 import { InquiryForm } from "@/components/inquiry-form"
+import { NdaRequest } from "@/components/nda-request"
 import { CareersApplication } from "@/components/careers-application"
 import { ServicesCatalog } from "@/components/services-catalog"
+import { AboutMission } from "@/components/about-mission"
 import { PageBanner, PageCTA, TextCards } from "@/components/site-content"
 import { Reveal } from "@/components/reveal"
 import { GlowingEffect } from "@/components/ui/glowing-effect"
 import { audiences, industries, pages, platforms, solutions } from "@/lib/page-content"
-import { contact, engagements, services } from "@/lib/site"
+import { company, contact, engagements, services } from "@/lib/site"
 
 type Slug = keyof typeof pages
 type Props = { params: Promise<{ page: string }> }
@@ -90,17 +92,6 @@ function PageContent({ page }: { page: Slug }) {
       <div className="actions"><Link href="/contact" className="action primary">Request case studies</Link><Link href="/nda" className="action outline">Ask about confidentiality</Link></div>
     </Reveal>
     case "edge-cases": return <PageCTA title="What are you trying to solve?" href={`mailto:${contact.general}?subject=Alpha%20Systems%20engineering%20examples`} label="Email for examples">Send us the problem you’re investigating, the systems involved, and the constraints you’re comfortable sharing.</PageCTA>
-    case "about": return <><div className="prose">
-      <h2>Intelligence that fits real work.</h2>
-      <p>We start inside the workflow. Operators know where time is lost, what exceptions look like, and which decisions need context. Working alongside them helps us identify where applied AI, better software, or a connected device can make the work measurably better.</p>
-      <p>Our engineers and designers build across models, interfaces, services, and devices. A design audit, model evaluation, or hardware proof of concept can expose the biggest unknown before a team commits to a full build. We agree on what success looks like, make the system testable, and leave the team that runs it with clear ownership and maintenance paths.</p>
-      <h2>From Web Reactor to Alpha Systems</h2>
-      <p>Alpha Systems, formerly Web Reactor, is the applied AI, software, and hardware engineering division of Pritchard Company LLC. That progression reflects the work we do now, from product and experience design through AI systems architecture, applied research, and forward-deployed engineering.</p>
-    </div><TextCards trio items={[
-      ["Make the work observable", "Decide what the team needs to measure before selecting a model, platform, or device."],
-      ["Design the whole workflow", "Consider the people, interface, data, permissions, and equipment the system depends on."],
-      ["Build for the people who operate it", "Make failures visible, review meaningful exceptions, and plan for changes after release."],
-    ]} /><div className="actions"><Link className="action primary" href="/team">Meet the team</Link><Link className="action parent-badge" href="/pritchard-company">Pritchard Company</Link></div></>
     case "team": return <div className="team-scale-grid">{team.map(({ name, initials, role, image }) => <Reveal key={name} className="team-member">
       <div className="team-portrait" aria-hidden="true">{image?.startsWith("/") && !image.startsWith("//")
         ? <Image src={image} width={640} height={549} alt="" unoptimized /> : initials}</div>
@@ -125,10 +116,10 @@ function PageContent({ page }: { page: Slug }) {
       ["Construction & design", "For construction and design inquiries, contact Pritchard Company to discuss the scope and location."],
       ["Property & investments", "Get in touch about property, investments, and partnership opportunities."],
     ]} /><Link className="text-link" href="/contact">Contact Pritchard Company</Link></div></div>
-    case "client-access": return <PageCTA title="Contact your project team." href={`mailto:${contact.general}?subject=Client%20project%20access`} label="Request access assistance">Use the access instructions provided by your project contact. If you need help, reference your project name and leave credentials or private material out of your email.</PageCTA>
-    case "nda": return <PageCTA title="Arrange an NDA before sharing." href={`mailto:${contact.nda}?subject=NDA%20request`} label="Request an NDA">Share your name, organization, and contact information to get the conversation started. Wait until both parties have signed before sharing confidential work.</PageCTA>
-    case "privacy": return <div className="prose"><p>Project Builder inputs remain in your browser while you work. If you use Save on this device, the site stores non-confidential selections locally until you clear the saved draft. Free-text project notes stay in the open session.</p><p>When you submit a contact message or an application, our transactional mail provider processes the details and attachments you supply. We use application data to evaluate your application and to deliver your signed NDA copy. The careers access cookie expires after two hours. Leave out Social Security numbers, government ID, and other sensitive identifiers.</p><p>For privacy questions or to discuss information you’ve shared directly, <a className="text-link" href={`mailto:${contact.general}`}>contact Alpha Systems</a>.</p></div>
-    case "terms": return <div className="prose"><p>The Project Builder provides a preliminary planning aid for an engineering conversation. A blueprint does not establish pricing, delivery dates, feasibility, or a service agreement.</p><p>Use the website for lawful purposes. Do not include credentials, protected personal data, or confidential material in public forms. Discuss confidential work through an agreed process.</p><p>Project scope and commercial terms are established in a separate written agreement.</p></div>
+    case "client-access": return <PageCTA title="Contact your project team." href="/contact" label="Request access assistance">Use the access instructions provided by your project contact. If you need help, reference your project name and leave credentials or private material out of your email.</PageCTA>
+    case "nda": return <div className="card-grid"><div className="glass content-card"><h3>Protect your idea before you share it</h3><p>Sign Alpha Systems’ mutual NDA online — already signed by us — or send us your company’s NDA to review and sign. Wait until both parties have signed before sharing confidential work.</p><NdaRequest source="NDA page" className="action primary">Request an NDA</NdaRequest></div><div className="glass content-card"><h3>Questions?</h3><p>Email <a className="text-link" href={`mailto:${contact.nda}`}>{contact.nda}</a> or call <a className="text-link" href={company.phoneHref}>{company.phone}</a>.</p></div></div>
+    case "privacy": return <div className="prose"><h2>What we collect</h2><p>When you use a form on this site we collect what you enter: contact details, project information, NDA details and signatures, and — for job applications — the information an employment application requires, including your Social Security number, date of birth, work history, education and uploaded documents.</p><h2>How we use and store it</h2><p>Submissions are emailed to the Alpha Systems team and stored in Alpha Systems’ private Google Workspace records (Google Sheets and Google Drive). Social Security numbers are kept only in those private records and are never included in notification emails. Email is delivered through our email provider, Resend. We use your information to respond to you, evaluate applications, prepare and keep signed agreements, and manage client relationships. We don’t sell your information.</p><h2>Accounts and email updates</h2><p>If you create an account (with Google or with your name and email) we store your name, email and role so we can save your project blueprints and, if you become a client, give you access to your project. If you opt in, we’ll email you project tips and updates; you can unsubscribe at any time.</p><h2>Project Builder</h2><p>Project Builder selections stay in your browser until you choose to download or send your blueprint. If you use Save on this device, non-confidential selections are stored locally until you clear them.</p><h2>Questions</h2><p>To review or delete your information, <a className="text-link" href={`mailto:${contact.general}`}>contact Alpha Systems</a> or call <a className="text-link" href={company.phoneHref}>{company.phone}</a>. Alpha Systems is a division of {company.legal}.</p></div>
+    case "terms": return <div className="prose"><h2>Using this website</h2><p>This website is operated by {company.legal} d/b/a Alpha Systems. By using it, submitting a form, signing up, or downloading a blueprint, you agree to these terms and our <Link className="text-link" href="/privacy">Privacy</Link> notice.</p><h2>Accounts</h2><p>Anyone who signs up — with Google or with a name and email — receives a user account. Users may be designated as leads or pre-clients. A user becomes a client only after signing a written agreement with Alpha Systems, at which point client tools may be enabled. We may email account holders about their projects and, if they opt in, send updates. You can ask us to close your account at any time.</p><h2>Project Builder</h2><p>The Project Builder provides a preliminary planning aid for an engineering conversation. A blueprint does not establish pricing, delivery dates, feasibility, or any obligation. We keep a copy of blueprints you send us so we can follow up with you.</p><h2>Electronic signatures</h2><p>Where a form asks you to type your name to sign, your typed name, the date and time, and the document version are your legal electronic signature, with the same effect as a handwritten signature.</p><h2>Job applications</h2><p>Applications are handled under our Privacy notice and the applicant agreement shown during the application. Submitting an application does not create an offer or contract of employment.</p><h2>Contact</h2><p><a className="text-link" href={company.phoneHref}>{company.phone}</a> · <a className="text-link" href={`mailto:${contact.general}`}>{contact.general}</a></p></div>
     case "accessibility": return <div className="prose"><p>Site navigation, forms, and the Project Builder offer keyboard controls. The canvas has a list view, and reduced-motion preferences limit animation.</p><p>If you run into a barrier, <a className="text-link" href={`mailto:${contact.general}?subject=Website%20accessibility`}>email us about accessibility</a>. Tell us which page or task you were trying to use.</p></div>
   }
 }
@@ -136,6 +127,7 @@ function PageContent({ page }: { page: Slug }) {
 export default async function ContentPage({ params }: Props) {
   const { page } = await params
   if (!isPage(page)) notFound()
+  if (page === "about") return <AboutMission />
   const heritage = page === "pritchard-company"
   return <div className={heritage ? "heritage-page" : undefined}><PageBanner title={pages[page][0]} description={pages[page][1]} label={heritage ? "Parent company" : "Alpha Systems"} heritage={heritage} /><div className="shell page-body"><PageContent page={page} /></div></div>
 }

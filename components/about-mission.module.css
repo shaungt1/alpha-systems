@@ -1,0 +1,193 @@
+.page {
+  padding-block: clamp(3.25rem, 7vw, 6rem) clamp(3.75rem, 8vw, 6.5rem);
+}
+
+.intro {
+  margin-bottom: clamp(1.6rem, 4vw, 3.25rem);
+}
+
+.intro h1 {
+  max-width: 18ch;
+  margin: 0 0 1.15rem;
+  font-size: clamp(2.65rem, 6.8vw, 5.6rem);
+  letter-spacing: -.065em;
+}
+
+.intro p:last-child {
+  max-width: 43rem;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+.display { margin: 0; }
+
+.bezel {
+  padding: clamp(.32rem, 1vw, .75rem);
+  border: 1px solid #35526a;
+  border-radius: clamp(.7rem, 1.6vw, 1.35rem);
+  background: linear-gradient(145deg, #132a3d, #060a10 45%, #0b1b2a);
+  box-shadow: inset 0 1px #addef32c, 0 15px 70px #020a13ad, 0 0 65px #2e90d017;
+}
+
+.screen {
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 886/442;
+  isolation: isolate;
+  border: 1px solid #3852698f;
+  border-radius: clamp(.43rem, 1.15vw, .88rem);
+  background: #04101c;
+}
+
+.screen::after {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 20px #0008;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #08142128 3px 4px);
+  content: "";
+}
+
+.scene, .poster { position: absolute; inset: 0; }
+.scene {
+  transform: translate3d(var(--mission-x, 0), var(--mission-y, 0), 0) scale(1.025);
+  transition: transform .32s ease-out;
+}
+
+.poster { background: #04101c url("/brand/about-mission-poster.webp") center/cover no-repeat; }
+[data-globe-ready="true"] .poster { background-image: url("/brand/about-mission-plate.webp"); }
+
+.globe {
+  position: absolute;
+  display: none;
+  right: -58%;
+  bottom: -170%;
+  width: 98.5%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 18px #21a7ff78, 0 0 3px #c2f1fff2;
+  transform: rotate(-12deg);
+}
+
+.corner {
+  display: none;
+  position: absolute;
+  right: 2.9%;
+  bottom: 6.4%;
+  width: 2.8%;
+  height: 7%;
+  border-right: 1px solid #dbf5ff;
+  border-bottom: 1px solid #dbf5ff;
+}
+
+[data-globe-ready="true"] .globe,
+[data-globe-ready="true"] .corner { display: block; }
+
+.star, .shine {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  animation-play-state: paused;
+}
+
+.star {
+  top: 21.5%;
+  left: 71.25%;
+  width: 11%;
+  height: 17%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, #d6faff 0%, #51befe7c 13%, #087fd740 29%, transparent 65%);
+  animation: star-glow 6.5s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.shine {
+  bottom: 5.55%;
+  left: 30%;
+  width: 40%;
+  height: 1.9%;
+  background: radial-gradient(ellipse, #f2fdff 2%, #7ddaff99 12%, #12aafa35 45%, transparent 72%);
+  animation: screen-shine 8s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+[data-motion="running"] :is(.star, .shine) { animation-play-state: running; }
+@keyframes star-glow {
+  0%, 100% { opacity: .3; }
+  45% { opacity: .72; }
+}
+
+@keyframes screen-shine {
+  0%, 100% { opacity: .23; transform: translateX(-7%); }
+  50% { opacity: .62; transform: translateX(7%); }
+}
+
+.displayControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: .45rem;
+  color: var(--muted-ink);
+  font-size: .8rem;
+}
+
+.displayControls a { text-decoration: underline; text-underline-offset: .18em; }
+.displayControls a:hover { color: var(--ice); }
+
+.motionControl {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 34px;
+  padding-inline: .65rem;
+  border: 1px solid #2d485e;
+  border-radius: .42rem;
+  color: #d6ecf9;
+}
+
+.motionControl:hover { background: #143144; }
+
+.story, .principles {
+  margin-top: clamp(2.8rem, 7vw, 5.5rem);
+}
+
+.story {
+  max-width: 53rem;
+  padding: clamp(1.25rem, 4vw, 2.6rem);
+  border: 1px solid #2a4256;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 0 0, #173649c4, transparent 72%), #0a131f;
+}
+
+.story p { margin: .85rem 0; }
+.story :global(.actions) { margin-top: 1.25rem; }
+.principles > h2 { margin-bottom: 1.2rem; }
+
+.storyTitle, .principleTitle {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.storyTitle h2, .principleTitle h3 { margin: 0; }
+
+.icon {
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #416782;
+  border-radius: .57rem;
+  background: #0d283d;
+  color: var(--ice);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene { transform: none; transition: none; }
+  .star, .shine, .motionControl { display: none; }
+}
