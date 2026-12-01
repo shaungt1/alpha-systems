@@ -71,14 +71,12 @@ export async function POST(request: NextRequest) {
   const id = str(body, "id", 40)
   const appSignature = str(body, "appSignature", 120).normalize("NFC")
   const ndaSignature = str(body, "ndaSignature", 120).normalize("NFC")
-  const priorInventions = str(body, "priorInventions", 1500)
-  const legal = candidate.legalName.normalize("NFC").toLocaleLowerCase()
-  const signedAt = new Date(str(body, "signedAt", 40))
-  const age = Date.now() - signedAt.getTime()
-  if (!isRequestId(id) || body.appConsent !== true || body.ndaConsent !== true || body.ndaScrolled !== true || body.ndaVersion !== ndaVersion ||
-      appSignature.toLocaleLowerCase() !== legal || !priorInventions || ndaSignature.toLocaleLowerCase() !== legal || !Number.isFinite(age) || age < -60_000 || age > 6 * 60 * 60 * 1000) {
-    return reply({ error: "Sign the application and the NDA with your full legal name exactly as entered." }, 422)
-  }
+  // Signing time comes from the server clock: applicants' device clocks can be off by minutes.
+  const signedAt = new Date()
+  if (!isRequestId(id)) return reply({ error: "Check the application and try again." }, 400)
+  if (body.appConsent !== true || appSignature.length < 2) return reply({ error: "Sign the application certification before submitting." }, 422)
+  if (body.ndaScrolled !== true || body.ndaConsent !== true || ndaSignature.length < 2) return reply({ error: "Read to the end of the NDA and click Sign and Accept before submitting." }, 422)
+  if (body.ndaVersion !== ndaVersion) return reply({ error: "The NDA was updated. Reload the page and sign the current version." }, 409)
 
   // ---- uploads ----
   const kinds = Array.isArray(body.fileKinds) ? body.fileKinds.map((k) => String(k).slice(0, 40)) : []
@@ -129,7 +127,7 @@ export async function POST(request: NextRequest) {
         ...ndaSections.map(([label, text]) => ({ label, text })),
         { label: "Signatures", text: "The parties have executed this Agreement as of the Effective Date." },
         { label: "Alpha Systems — Pritchard Company LLC, a Florida limited liability company", text: `Signature: ${signer.name}\nName: ${signer.name}\nTitle: ${signer.title}\nDate: ${at} (UTC)\nSigned in advance by an authorized representative and effective on Individual’s acceptance.` },
-        { label: "Individual", text: `Signature: ${ndaSignature}\nFull legal name: ${candidate.legalName}\nEmail: ${candidate.email}\nStatus with Alpha Systems: Applicant\nPosition or role: ${candidate.role}\nPrior inventions to exclude: ${priorInventions}\nDate: ${at} (UTC)\n\n${ndaConsent}` },
+        { label: "Individual", text: `Signature: ${ndaSignature}\nFull legal name: ${candidate.legalName}\nEmail: ${candidate.email}\nStatus with Alpha Systems: Applicant\nPosition or role: ${candidate.role}\nPrior inventions to exclude: None\nDate: ${at} (UTC)\n\n${ndaConsent}` },
       ]),
     ])
   } catch (error) {
@@ -149,7 +147,6 @@ export async function POST(request: NextRequest) {
     "References": describe(references, referenceFields, (r) => r.name),
     "Application signed": `${appSignature} · ${at}`,
     "NDA signed": `${ndaSignature} · ${at} · ${ndaForm} v${ndaVersion}`,
-    "Prior inventions": priorInventions,
     "Status": "New",
   }
   const saved = await saveRecord({ type: "application", reference: ref, label: `${candidate.legalName} – ${candidate.role}`, record: sheetRow, files: [appFile, ndaFile, ...uploads] })

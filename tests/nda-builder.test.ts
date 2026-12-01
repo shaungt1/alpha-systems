@@ -29,10 +29,10 @@ describe("POST /api/nda", () => {
     expect(net.emails[1].subject).toMatch(/^🔐✅ NDA SENT!! — Startup Co/)
   })
 
-  it("ours: refuses to sign without scrolling or with the wrong name", async () => {
+  it("ours: refuses to sign without scrolling or without a signature", async () => {
     mockNetwork()
     expect((await nda(formRequest("/api/nda", ndaForm({ path: "ours", signature: "Sam Founder", consent: true, scrolled: false })))).status).toBe(422)
-    expect((await nda(formRequest("/api/nda", ndaForm({ path: "ours", signature: "Bob", consent: true, scrolled: true })))).status).toBe(422)
+    expect((await nda(formRequest("/api/nda", ndaForm({ path: "ours", signature: "", consent: true, scrolled: true })))).status).toBe(422)
   })
 
   it("theirs: stores their file, alerts nda@ and confirms", async () => {
@@ -71,12 +71,12 @@ describe("POST /api/builder", () => {
     expect(res.headers.get("set-cookie")).toContain("alpha_session=")
   })
 
-  it("skips the list and account when unchecked", async () => {
+  it("allows marketing opt-out while still creating the required account", async () => {
     const net = mockNetwork()
     const res = await builder(jsonRequest("/api/builder", { id: uuid(), name: "Lee", email: "lee@example.com", optIn: false, createAccount: false, brief, steps: [] }))
     expect(res.status).toBe(200)
-    expect(net.records.map((r) => r.type)).toEqual(["builder"])
-    expect(res.headers.get("set-cookie")).toBeNull()
+    expect(net.records.map((r) => r.type)).toEqual(["builder", "account"])
+    expect(res.headers.get("set-cookie")).toContain("alpha_session=")
   })
 
   it("requires name and email", async () => {

@@ -22,8 +22,9 @@ function application(overrides: Record<string, unknown> = {}, files = 1) {
   form.append("application", JSON.stringify({
     id: uuid(), candidate, work: [], education: [{ school: "USF", location: "Tampa, FL", degree: "BS", field: "CS", completed: "Yes", year: "2012" }], references: [],
     workOnResume: true, educationOnResume: false, fileKinds: ["Résumé", "Cover letter"].slice(0, files),
-    appSignature: "Jane Q Applicant", appConsent: true, ndaSignature: "jane q applicant", ndaConsent: true, ndaScrolled: true, priorInventions: "None",
-    signedAt: new Date().toISOString(), ndaVersion, ...overrides,
+    appSignature: "Jane Q Applicant", appConsent: true, ndaSignature: "jane q applicant", ndaConsent: true, ndaScrolled: true,
+    signedAt: new Date(Date.now() + 10 * 60_000).toISOString(), // device clock 10 min fast: must be ignored
+    ndaVersion, ...overrides,
   }))
   for (let i = 0; i < files; i++) form.append(`file${i}`, new File([pdfBytes()], i ? "cover.pdf" : "resume.pdf", { type: "application/pdf" }))
   return form
@@ -62,12 +63,12 @@ describe("careers", () => {
     expect(applicant.attachments).toHaveLength(1)
   })
 
-  it("requires a matching signature, a valid SSN and a résumé for the on-résumé option", async () => {
+  it("requires both signatures, the NDA read-through, a valid SSN and a résumé for the on-résumé option", async () => {
     mockNetwork()
     const c = await cookie()
-    expect((await submit(formRequest("/api/careers/submit", application({ ndaSignature: "Someone Else" }), { cookie: c }))).status).toBe(422)
+    expect((await submit(formRequest("/api/careers/submit", application({ appSignature: "" }), { cookie: c }))).status).toBe(422)
+    expect((await submit(formRequest("/api/careers/submit", application({ ndaSignature: " " }), { cookie: c }))).status).toBe(422)
     expect((await submit(formRequest("/api/careers/submit", application({ ndaScrolled: false }), { cookie: c }))).status).toBe(422)
-    expect((await submit(formRequest("/api/careers/submit", application({ priorInventions: "" }), { cookie: c }))).status).toBe(422)
     expect((await submit(formRequest("/api/careers/submit", application({ candidate: { ...candidate, ssn: "000-12-3456" } }), { cookie: c }))).status).toBe(422)
     expect((await submit(formRequest("/api/careers/submit", application({ fileKinds: ["Other"] }), { cookie: c }))).status).toBe(422)
   })
@@ -75,5 +76,18 @@ describe("careers", () => {
   it("locks the form without the access cookie", async () => {
     mockNetwork()
     expect((await submit(formRequest("/api/careers/submit", application()))).status).toBe(403)
+  })
+})
+
+describe("careers signature", () => {
+  beforeEach(setEnv)
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("accepts a signature the applicant edited (no exact-match rule) and records no prior inventions", async () => {
+    const net = mockNetwork()
+    const c = await cookie()
+    const res = await submit(formRequest("/api/careers/submit", application({ appSignature: "Jane Applicant", ndaSignature: "J. Q. Applicant" }), { cookie: c }))
+    expect(res.status, await res.clone().text()).toBe(200)
+    expect(net.records[0].record["Prior inventions"]).toBeUndefined()
   })
 })

@@ -45,8 +45,8 @@ export async function POST(request: NextRequest) {
 
   if (path_ === "ours") {
     const signature = str(body, "signature", 120).normalize("NFC")
-    if (body.consent !== true || body.scrolled !== true || signature.toLocaleLowerCase() !== name.normalize("NFC").toLocaleLowerCase()) {
-      return reply({ error: "Scroll through the NDA, type your full name exactly as entered, and check the box to sign." }, 422)
+    if (body.consent !== true || body.scrolled !== true || signature.length < 2) {
+      return reply({ error: "Read to the end of the NDA, check the box, and click Sign and Accept." }, 422)
     }
     const at = new Date().toISOString()
     let pdf: string

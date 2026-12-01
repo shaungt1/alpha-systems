@@ -22,19 +22,21 @@ export function NdaRequest({ source, children, className = "quiet-button" }: { s
   const [scrolled, setScrolled] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  const [typedName, setTypedName] = useState("")
+  const [signatureEdit, setSignatureEdit] = useState<string | null>(null)
   const [result, setResult] = useState<{ reference: string; pdf?: string; emailed?: boolean; path: "ours" | "theirs" }>()
   const id = useRef("")
 
   function reset(next: boolean) {
     setOpen(next)
-    if (!next) { setView("choose"); setScrolled(false); setError(""); setResult(undefined); id.current = "" }
+    if (!next) { setView("choose"); setScrolled(false); setError(""); setResult(undefined); setTypedName(""); setSignatureEdit(null); id.current = "" }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>, path: "ours" | "theirs") {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const fields = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>
-    if (path === "ours" && fields.signature?.trim().toLocaleLowerCase() !== fields.name?.trim().toLocaleLowerCase()) { setError("Type your full name exactly as entered above to sign."); return }
+    if (path === "ours" && (fields.signature?.trim().length ?? 0) < 2) { setError("Enter your name to sign."); return }
     id.current ||= crypto.randomUUID()
     const data = new FormData()
     data.append("request", JSON.stringify({ ...fields, id: id.current, path, source, scrolled, consent: fields.consent === "on" }))
@@ -66,7 +68,7 @@ export function NdaRequest({ source, children, className = "quiet-button" }: { s
           </div>
         </>}
 
-        {view === "ours" && <form onSubmit={(e) => submit(e, "ours")} style={{ display: "grid", gap: ".9rem" }}>
+        {view === "ours" && <form onSubmit={(e) => submit(e, "ours")} onChange={(e) => { const t = e.target; if (t instanceof HTMLInputElement && t.name === "name") setTypedName(t.value) }} style={{ display: "grid", gap: ".9rem" }}>
           <DialogHeader><DialogTitle>{clientNdaTitle}</DialogTitle>
             <DialogDescription><BadgeCheck size={15} style={{ display: "inline", verticalAlign: "-3px" }} /> {clientNdaSubtitle} · Signed in advance by Shaun Pritchard, Authorized Representative · Form {clientNdaForm} v{clientNdaVersion}</DialogDescription></DialogHeader>
           <div className="nda-scroll" tabIndex={0} onScroll={onScroll} aria-label="Mutual NDA text">
@@ -75,12 +77,13 @@ export function NdaRequest({ source, children, className = "quiet-button" }: { s
           {!scrolled && <p className="scroll-hint">↓ Scroll to the bottom of the agreement to sign.</p>}
           <fieldset disabled={!scrolled || busy} className={scrolled ? undefined : "muted-section"} style={{ border: 0, padding: 0, display: "grid", gap: ".75rem" }}>
             <ContactFields />
-            <label>Type your full name to sign<input name="signature" required maxLength={120} autoComplete="off" /></label>
+            <label>Your signature<input name="signature" required maxLength={120} autoComplete="off" value={signatureEdit ?? typedName} onChange={(e) => setSignatureEdit(e.target.value)} /></label>
+            <p className="form-hint">Filled in from your name above. Change it only if you need to.</p>
             <label className="native-check"><input type="checkbox" name="consent" required /> <span>{clientNdaConsent}</span></label>
           </fieldset>
           {error && <p className="field-error" role="alert">{error}</p>}
           <div className="actions"><button type="button" className="action outline" onClick={() => setView("choose")}>Back</button><button className="action primary" disabled={!scrolled || busy}>{busy ? "Signing…" : "Sign and Accept"}</button></div>
-          <p className="fine-print">Typing your name acts as your legal electronic signature. See our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy</Link> notice.</p>
+          <p className="fine-print">Clicking Sign and Accept with your name above acts as your legal electronic signature. See our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy</Link> notice.</p>
         </form>}
 
         {view === "theirs" && <form onSubmit={(e) => submit(e, "theirs")} style={{ display: "grid", gap: ".9rem" }}>

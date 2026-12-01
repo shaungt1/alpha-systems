@@ -70,20 +70,20 @@ export function CareersApplication() {
   const [workOnResume, setWorkOnResume] = useState(false)
   const [educationOnResume, setEducationOnResume] = useState(false)
   const [uploads, setUploads] = useState<Upload[]>([])
-  const [appSignature, setAppSignature] = useState("")
+  // Signatures default to the legal name typed on step 1 (and follow it) until the applicant edits them.
+  const [appSignatureEdit, setAppSignature] = useState<string | null>(null)
   const [appConsent, setAppConsent] = useState(false)
   const [ndaScrolled, setNdaScrolled] = useState(false)
-  const [ndaSignature, setNdaSignature] = useState("")
+  const [ndaSignatureEdit, setNdaSignature] = useState<string | null>(null)
   const [ndaAgree, setNdaAgree] = useState(false)
-  const [priorInventions, setPriorInventions] = useState("")
-  const [signedAt, setSignedAt] = useState("")
   const [receipt, setReceipt] = useState<{ reference: string; emailed: boolean; signedNda: string }>()
 
   const hasResume = uploads.some((u) => /résumé|cv/i.test(u.kind))
   const workSkipped = workOnResume && hasResume
   const educationSkipped = educationOnResume && hasResume
   const totalBytes = uploads.reduce((sum, u) => sum + u.file.size, 0)
-  const nameMatches = (value: string) => value.trim().normalize("NFC").toLocaleLowerCase() === candidate.legalName.trim().normalize("NFC").toLocaleLowerCase() && value.trim().length > 1
+  const appSignature = (appSignatureEdit ?? candidate.legalName).trim()
+  const ndaSignature = (ndaSignatureEdit ?? candidate.legalName).trim()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -131,14 +131,13 @@ export function CareersApplication() {
     if (step === 0 && !validSsn(candidate.ssn)) { setStatus("Enter a valid Social Security number (###-##-####)."); return }
     if (step === 0 && candidate.over18 === "No") { setStatus("Applicants must be 18 or older. Contact us if you have questions."); return }
     if (step === 4) {
-      if (!nameMatches(appSignature)) { setStatus("Type your full legal name exactly as entered on the application."); return }
-      if (!appConsent) { setStatus("Check the box to confirm your signature."); return }
+      if (appSignature.length < 2) { setStatus("Enter your name to sign."); return }
+      if (!appConsent) { setStatus("Check “I understand and agree” to sign."); return }
     }
     if (step === 5) {
       if (!ndaScrolled) { setStatus("Scroll to the end of the agreement first."); return }
-      if (!priorInventions.trim()) { setStatus("List any prior inventions to exclude, or write “None.”"); return }
-      if (!nameMatches(ndaSignature) || !ndaAgree) { setStatus("Type your full legal name and check the box to sign the NDA."); return }
-      setSignedAt(new Date().toISOString())
+      if (ndaSignature.length < 2) { setStatus("Enter your name to sign the NDA."); return }
+      if (!ndaAgree) { setStatus("Check “I agree” to sign the NDA."); return }
     }
     if (step === 6) { void submit(); return }
     go(step + 1)
@@ -155,7 +154,7 @@ export function CareersApplication() {
     requestId.current ||= crypto.randomUUID()
     data.append("application", JSON.stringify({
       id: requestId.current, candidate, work, education, references, workOnResume: workSkipped, educationOnResume: educationSkipped,
-      fileKinds: uploads.map((u) => u.kind), appSignature, appConsent, ndaSignature, priorInventions, ndaConsent: ndaAgree, ndaScrolled, signedAt, ndaVersion,
+      fileKinds: uploads.map((u) => u.kind), appSignature, appConsent, ndaSignature, ndaConsent: ndaAgree, ndaScrolled, ndaVersion,
     }))
     uploads.forEach((u, i) => data.append(`file${i}`, u.file))
     try {
@@ -237,7 +236,8 @@ export function CareersApplication() {
           <div className="nda-copy">
             <p>{legalStatements.eeo}</p><p>{legalStatements.truthful}</p><p>{legalStatements.atWill}</p><p>{legalStatements.verify}</p><p>{legalStatements.eligibility}</p>
           </div>
-          <label>Type your full legal name to sign<Input required maxLength={120} value={appSignature} onChange={(e) => setAppSignature(e.target.value)} autoComplete="off" /></label>
+          <label>Your signature<Input required maxLength={120} value={appSignatureEdit ?? candidate.legalName} onChange={(e) => setAppSignature(e.target.value)} autoComplete="off" /></label>
+          <p className="form-hint">Filled in from the legal name you entered. Change it only if you need to.</p>
           <div className="signature-preview" aria-hidden>{appSignature}</div>
           <p className="fine-print">{signatureConsent} Date: {new Date().toLocaleDateString()}</p>
           <label className="native-check"><input type="checkbox" checked={appConsent} onChange={(e) => setAppConsent(e.target.checked)} /> <span>I understand and agree. My typed name is my legal signature.</span></label>
@@ -249,8 +249,7 @@ export function CareersApplication() {
           {!ndaScrolled && <p className="scroll-hint">↓ Scroll to the bottom of the agreement to continue.</p>}
           <fieldset disabled={!ndaScrolled} className={ndaScrolled ? undefined : "muted-section"} style={{ border: 0, padding: 0, display: "grid", gap: ".8rem" }}>
             <p className="form-hint">Status: Applicant · Position: {candidate.role || "—"} · Alpha Systems’ signature (Shaun Pritchard, Authorized Representative) is applied in advance and takes effect when you accept.</p>
-            <label>Prior inventions to exclude (write “None” if none)<Textarea maxLength={1500} rows={3} value={priorInventions} onChange={(e) => setPriorInventions(e.target.value)} /></label>
-            <label>Type your full legal name to sign the NDA<Input maxLength={120} value={ndaSignature} onChange={(e) => setNdaSignature(e.target.value)} autoComplete="off" /></label>
+            <label>Your signature<Input maxLength={120} value={ndaSignatureEdit ?? candidate.legalName} onChange={(e) => setNdaSignature(e.target.value)} autoComplete="off" /></label>
             <div className="signature-preview" aria-hidden>{ndaSignature}</div>
             <label className="native-check"><input type="checkbox" checked={ndaAgree} onChange={(e) => setNdaAgree(e.target.checked)} /> <span>{ndaConsent}</span></label>
           </fieldset>
@@ -268,7 +267,7 @@ export function CareersApplication() {
         {status && <p className="field-error" role="alert">{status}</p>}
         <div className="actions">
           {step > 0 && <button type="button" className="action outline" disabled={busy} onClick={() => go(step - 1)}>Back</button>}
-          <button className="action primary" type="submit" disabled={busy || (step === 5 && !ndaScrolled)}>{busy ? "Submitting…" : step === 6 ? "Submit application" : step === 4 ? "Sign & continue to NDA" : step === 5 ? "Sign and Accept" : "Continue"}</button>
+          <button className="action primary" type="submit" disabled={busy || (step === 5 && !ndaScrolled)}>{busy ? "Submitting…" : step === 6 ? "Submit application" : step === 4 ? "Sign certification" : step === 5 ? "Sign and Accept" : "Continue"}</button>
         </div>
         <p className="fine-print">{company.name} · {company.tagline} — {company.legal} · {company.phone} · By applying you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy</Link> notice.</p>
       </motion.form>
