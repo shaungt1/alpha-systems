@@ -5,10 +5,10 @@ import { useInView } from "motion/react"
 
 const trajectory = "M40 226C95 228 126 251 174 256S292 278 374 263 508 255 558 232 634 208 684 160"
 const waypoints = [
-  { x: 174, y: 256, delay: 1.25, leader: "M0 8l-16 19h-36", label: "SOL / A0", tx: -56, ty: 30, anchor: "end" },
-  { x: 374, y: 263, delay: 2.5, leader: "M0 -8l20-20h42", label: "α / R1", tx: 68, ty: -25, anchor: "start" },
-  { x: 558, y: 232, delay: 3.72, leader: "M0 8l17 19h40", label: "β / R2", tx: 62, ty: 30, anchor: "start" },
-  { x: 684, y: 160, delay: 4.64, leader: "M0 -8l-18-18h-32", label: "γ / FIX", tx: -55, ty: -23, anchor: "end" },
+  { x: 174, y: 256, delay: 1.06, leader: "M0 8l-16 19h-36", label: "SOL / A0", tx: -56, ty: 30, anchor: "end" },
+  { x: 374, y: 263, delay: 2.30, leader: "M0 -8l20-20h42", label: "α / R1", tx: 68, ty: -25, anchor: "start" },
+  { x: 558, y: 232, delay: 3.45, leader: "M0 8l17 19h40", label: "β / R2", tx: 62, ty: 30, anchor: "start" },
+  { x: 684, y: 160, delay: 4.35, leader: "M0 -8l-18-18h-32", label: "γ / FIX", tx: -55, ty: -23, anchor: "end" },
 ] as const
 
 export function SpaceNavigation() {
