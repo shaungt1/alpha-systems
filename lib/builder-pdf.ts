@@ -1,0 +1,271 @@
+import { readFile } from "node:fs/promises"
+import path from "node:path"
+import fontkit from "@pdf-lib/fontkit"
+import { PDFDocument, PDFName, PDFString, rgb, type PDFFont, type PDFPage } from "pdf-lib"
+import QRCode from "qrcode"
+import vectors from "./builder-icon-vectors.json"
+import type { Architecture } from "./builder-architecture"
+import { schematics } from "./builder-schematics"
+import { brand, company, contact } from "./site"
+
+const navy = rgb(.05, .11, .17)
+const blue = rgb(.08, .32, .45)
+const cyan = rgb(.42, .83, .94)
+const paper = rgb(.94, .97, .99)
+const line = rgb(.74, .84, .89)
+const muted = rgb(.25, .36, .44)
+const white = rgb(1, 1, 1)
+const left = 48
+const right = 564
+const width = right - left
+const fonts = path.join(process.cwd(), "node_modules", "@fontsource", "noto-sans", "files")
+
+// Vector outlines from the installed Lucide library (ISC), shared by name with the UI.
+const iconVectors = vectors as unknown as Record<string, [string, Record<string, string>][]>
+const svgNumber = "[-+]?(?:\\d*\\.\\d+|\\d+)(?:[eE][-+]?\\d+)?"
+const arc = new RegExp(`^\\s*(${svgNumber})[ ,]*(${svgNumber})[ ,]*(${svgNumber})[ ,]*([01])[ ,]*([01])[ ,]*(${svgNumber})[ ,]*(${svgNumber})`)
+
+function expandArcFlags(path: string) {
+  return path.replace(/([Aa])([^a-df-zA-DF-Z]*)/g, (match, command: string, values: string) => {
+    const segments: string[] = []
+    while (values.trim()) {
+      const args = arc.exec(values)
+      if (!args) return match
+      segments.push(args.slice(1).join(" "))
+      values = values.slice(args[0].length).replace(/^[ ,]+/, "")
+    }
+    return segments.map((segment) => `${command}${segment} `).join("")
+  })
+}
+
+function drawIcon(page: PDFPage, icon: string, x: number, y: number, color = blue, size = 17) {
+  const draw = (d: string) => page.drawSvgPath(d.trim(), { x, y, scale: size / 24, borderWidth: 1.6, borderColor: color })
+  for (const [tag, a] of iconVectors[icon] ?? iconVectors.Layers) {
+    if (tag === "path") draw(expandArcFlags(a.d))
+    if (tag === "line") draw(`M${a.x1} ${a.y1}L${a.x2} ${a.y2}`)
+    if (tag === "polyline" || tag === "polygon") draw(`M${a.points}${tag === "polygon" ? "Z" : ""}`)
+    if (tag === "rect") {
+      const { x = "0", y = "0", width, height } = a
+      draw(`M${x} ${y}h${width}v${height}h-${width}z`)
+    }
+    if (tag === "circle" || tag === "ellipse") {
+      const rx = Number(a.r ?? a.rx)
+      const ry = Number(a.r ?? a.ry)
+      draw(`M${+a.cx - rx} ${a.cy}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0`)
+    }
+  }
+}
+
+function wrap(value: string, font: PDFFont, size: number, maxWidth: number) {
+  return value.split(/\r?\n/).flatMap((paragraph) => {
+    const lines: string[] = []
+    let current = ""
+    for (const word of paragraph.match(/\S+\s*|\s+/g) ?? []) {
+      const next = current + word
+      if (font.widthOfTextAtSize(next.trimEnd(), size) <= maxWidth) { current = next; continue }
+      if (current) lines.push(current.trimEnd())
+      current = ""
+      for (const char of word.replace(/^\s+/, "")) {
+        if (font.widthOfTextAtSize(current + char, size) > maxWidth) { lines.push(current); current = "" }
+        current += char
+      }
+    }
+    lines.push(current.trimEnd())
+    return lines
+  })
+}
+
+function drawQr(page: PDFPage, x: number, y: number, size: number, url: string) {
+  const qr = QRCode.create(url, { errorCorrectionLevel: "M" }).modules
+  const margin = 4
+  const moduleSize = size / (qr.size + 2 * margin)
+  page.drawRectangle({ x, y, width: size, height: size, color: white })
+  for (let row = 0; row < qr.size; row++) {
+    for (let col = 0; col < qr.size; col++) {
+      if (qr.get(row, col)) page.drawRectangle({
+        x: x + (col + margin) * moduleSize, y: y + (qr.size + margin - 1 - row) * moduleSize,
+        width: moduleSize, height: moduleSize, color: navy,
+      })
+    }
+  }
+}
+
+type PdfInput = { architecture: Architecture; name: string; company: string; reference: string; date: Date; steps: string[]; roadmap: string[]; openQuestions: string; duration: number }
+
+export async function builderPdf(input: PdfInput) {
+  const { architecture, reference, date } = input
+  const doc = await PDFDocument.create({ updateMetadata: false })
+  doc.setTitle("α1 Project Blueprint")
+  doc.setAuthor("Alpha Systems | Pritchard Company, LLC")
+  doc.setCreationDate(date)
+  doc.setModificationDate(date)
+  doc.registerFontkit(fontkit)
+  const [regular, bold, greek] = await Promise.all([
+    "noto-sans-latin-400-normal.woff", "noto-sans-latin-700-normal.woff", "noto-sans-greek-700-normal.woff",
+  ].map(async (file) => doc.embedFont(await readFile(path.join(fonts, file)), { subset: true })))
+  let page = doc.addPage([612, 792])
+  let y = 0
+  const write = (value: string, x: number, y: number, size = 10, font = regular, color = navy) => {
+    if (value) page.drawText(value, { x, y, size, font, color })
+  }
+  const rect = (x: number, y: number, width: number, height: number, fill = paper, border = line) => {
+    page.drawRectangle({ x, y, width, height, color: fill, borderColor: border, borderWidth: .75 })
+  }
+  const wire = (x: number, y: number, toX: number, toY: number) => {
+    page.drawLine({ start: { x, y }, end: { x: toX, y: toY }, color: blue, opacity: .6, thickness: .8 })
+  }
+  const content = [
+    { id: "overview", title: "Project overview", icon: architecture.purpose.icon, entities: [architecture.purpose, ...architecture.context] },
+    ...architecture.sections.filter((section) => section.entities.length),
+  ]
+
+  page.drawRectangle({ x: 0, y: 0, width: 612, height: 792, color: navy })
+  page.drawCircle({ x: 72, y: 720, size: 24, color: rgb(.08, .19, .27), borderColor: cyan, borderWidth: .8 })
+  page.drawSvgPath("M61 41c-5 9-8 26-19 29-8 2-15-2-15-12 0-12 7-21 16-21 9 0 11 10 13 18l5 16h8 M65 23l6-4v15", { x: 48, y: 744, scale: .5, borderWidth: 4, borderColor: white })
+  write("ALPHA SYSTEMS", 108, 721, 14, bold, white)
+  write("AI AND ADVANCED ENGINEERING", 108, 705, 8, regular, cyan)
+  write("α", left, 648, 35, greek, cyan)
+  write("1 Project Blueprint", 72, 648, 35, bold, white)
+  let coverY = 600
+  for (const entry of wrap(architecture.purpose.label, bold, 19, width)) {
+    write(entry, left, coverY, 19, bold, white)
+    coverY -= 27
+  }
+  for (const entry of wrap([input.name, input.company].filter(Boolean).join(" · "), regular, 10, width).slice(0, 2)) {
+    write(entry, left, coverY, 10, regular, cyan)
+    coverY -= 16
+  }
+  const industry = architecture.context.find(({ id }) => id === "industry")
+  for (const entry of wrap(industry?.label ?? "", regular, 10, width).slice(0, 2)) {
+    if (entry) { write(entry, left, coverY, 10, regular, cyan); coverY -= 16 }
+  }
+  write(`${reference}  ·  ${date.toISOString().slice(0, 10)}`, left, coverY, 10, regular, cyan)
+  const schematic = schematics[architecture.purpose.id] ?? schematics["ai-integration"]
+  rect(left, 260, width, 206, rgb(.07, .17, .24), rgb(.19, .38, .47))
+  page.drawSvgPath(schematic.path, { x: 68, y: 474, scale: 1.12, borderColor: cyan, borderWidth: 1 })
+  page.drawSvgPath("M265 114h38v-26h31 M303 114v40h31 M265 114h-15", { x: 68, y: 474, scale: 1.12, borderColor: cyan, borderWidth: .8 })
+  for (const [index, label] of schematic.labels.entries()) {
+    write(label.toUpperCase(), 440, 411 - index * 36, 8, bold, cyan)
+  }
+  drawQr(page, 455, 94, 109, contact.booking)
+  const bookingLink = doc.context.register(doc.context.obj({
+    Type: "Annot", Subtype: "Link", Rect: [455, 94, 564, 203], Border: [0, 0, 0],
+    A: { S: "URI", URI: PDFString.of(contact.booking) },
+  }))
+  page.node.set(PDFName.of("Annots"), doc.context.obj([bookingLink]))
+  write("Schedule a project consultation", left, 178, 14, bold, white)
+  write(new URL(brand.url).host, left, 154, 11, regular, cyan)
+  write(`Text or call ${company.phone}`, left, 136, 11, regular, cyan)
+  write(contact.briefings, left, 118, 11, regular, cyan)
+  write("Preliminary engineering concept for discovery and validation", left, 55, 9, regular, cyan)
+
+  function next(part: string, title: string) {
+    page = doc.addPage([612, 792])
+    page.drawRectangle({ x: 0, y: 684, width: 612, height: 108, color: navy })
+    write(`ALPHA SYSTEMS  /  ${part}`, left, 753, 10, bold, cyan)
+    write(title, left, 711, 26, bold, white)
+    y = 651
+  }
+  const visualTitle = "Visual engineering blueprint"
+  const writtenTitle = "Written project explanation"
+  const heading = (label: string, icon: string) => {
+    const rows = wrap(label, bold, 12, width - 31)
+    drawIcon(page, icon, left + 4, y + 5)
+    rows.forEach((entry, i) => write(entry, left + 29, y - i * 17, 12, bold, blue))
+    y -= rows.length * 17 + 12
+  }
+  const graphicNode = (entity: { label: string; icon: string }, x: number, centerY: number, w: number, pending = false) => {
+    const rows = wrap(entity.label, bold, 9, w - 36)
+    const height = Math.max(34, rows.length * 12 + 12)
+    rect(x, centerY - height / 2, w, height, pending ? white : paper)
+    drawIcon(page, entity.icon, x + 9, centerY + 7, blue, 14)
+    rows.forEach((row, i) => write(row, x + 30, centerY + (rows.length - 1) * 6 - 3 - i * 12, 9, bold))
+  }
+  next("PART II", visualTitle)
+  write("Branches on the right show potential components to assess during discovery.", left, y, 9, regular, muted)
+  y -= 29
+  for (const [index, section] of content.entries()) {
+    const title = `${index + 1}. ${section.title}`
+    if (y < 200) next("PART II", visualTitle)
+    heading(title, section.icon)
+    if (section.id === "planning" && input.duration) {
+      for (let i = 0; i < 12; i++) {
+        rect(left + i * 43, y - 20, 38, 17, i < input.duration ? cyan : paper)
+        write(String(i + 1), left + 14 + i * 43, y - 15, 8, bold)
+      }
+      y -= 39
+    }
+    let previousPort = y + 7
+    for (const entity of section.entities) {
+      const count = entity.components.length
+      const height = Math.max(count * 39, wrap(entity.label, bold, 9, 198).length * 12 + 16, 38)
+      if (y - height < 67) {
+        next("PART II", visualTitle)
+        heading(`${title} (continued)`, section.icon)
+        previousPort = y + 7
+      }
+      const center = y - height / 2
+      const x = left + 18
+      const childX = left + 291
+      wire(left + 6, previousPort, left + 6, center)
+      wire(left + 6, center, x, center)
+      page.drawCircle({ x: left + 6, y: center, size: 2, color: blue })
+      previousPort = center
+      graphicNode(entity, x, center, 234)
+      if (count) {
+        const branchX = left + 270
+        wire(x + 234, center, branchX, center)
+        entity.components.forEach((component, child) => {
+          const target = center + (count - 1) * 19.5 - child * 39
+          wire(branchX, center, branchX, target)
+          wire(branchX, target, childX, target)
+          graphicNode(component, childX, target, right - childX, true)
+        })
+      }
+      y -= height + 11
+    }
+    y -= 13
+  }
+
+  next("PART III", writtenTitle)
+  function paragraph(value: string, x = left, size = 10, color = navy) {
+    for (const row of wrap(value, regular, size, right - x)) {
+      if (y < 63) next("PART III", writtenTitle)
+      write(row, x, y, size, regular, color)
+      y -= 14
+    }
+  }
+  for (const [index, section] of content.entries()) {
+    if (y < 155) next("PART III", writtenTitle)
+    const title = `${index + 1}. ${section.title}`
+    heading(title, section.icon)
+    for (const entity of section.entities) {
+      const labels = wrap(entity.label, bold, 10.5, width - 31)
+      if (y - labels.length * 15 < 95) {
+        next("PART III", writtenTitle)
+        heading(`${title} (continued)`, section.icon)
+      }
+      drawIcon(page, entity.icon, left + 4, y + 5, blue, 15)
+      for (const label of labels) { write(label, left + 29, y, 10.5, bold); y -= 17 }
+      paragraph(entity.definition, left + 29)
+      if (entity.components.length) paragraph(`Potential components · ${entity.components.map(({ label }) => label).join(", ")}`, left + 29, 9, muted)
+      y -= 8
+    }
+    y -= 8
+  }
+  if (input.steps.length || input.roadmap.length || input.openQuestions) {
+    if (y < 130) next("PART III", writtenTitle)
+    heading("Proposed next steps", "Workflow")
+    if (input.steps.length) { paragraph(`Conceptual workflow: ${input.steps.join(" / ")}`); y -= 9 }
+    input.roadmap.forEach((item, index) => paragraph(`${index + 1}. ${item}`))
+    if (input.openQuestions) { y -= 9; paragraph(input.openQuestions) }
+  }
+
+  const pages = doc.getPages()
+  pages.slice(1).forEach((sheet, index) => {
+    sheet.drawLine({ start: { x: left, y: 42 }, end: { x: right, y: 42 }, color: line, thickness: .65 })
+    sheet.drawText(`Alpha Systems  ·  ${reference}`, { x: left, y: 26, size: 8, font: regular, color: muted })
+    sheet.drawText(`${index + 2} / ${pages.length}`, { x: right - 36, y: 26, size: 8, font: regular, color: muted })
+  })
+  return Buffer.from(await doc.save()).toString("base64")
+}

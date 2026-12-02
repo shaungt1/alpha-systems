@@ -83,4 +83,24 @@ describe("POST /api/builder", () => {
     mockNetwork()
     expect((await builder(jsonRequest("/api/builder", { id: uuid(), name: "", email: "x", brief }))).status).toBe(422)
   })
+
+  it("exports the current architecture payload and uses the project booking calendar", async () => {
+    const net = mockNetwork()
+    const res = await builder(jsonRequest("/api/builder", {
+      id: uuid(), name: "Sample Lead", email: "lead@example.com",
+      intake: {
+        purpose: "new-product",
+        industry: "technology-and-software",
+        choices: { target: ["new-product.target.web-application", "unsure"] },
+        notes: "A browser-accessible workspace.",
+      },
+      steps: ["Design", "Build"],
+    }))
+    const result = await res.json()
+    expect(res.status, JSON.stringify(result)).toBe(200)
+    expect(net.records[0].record.Purpose).toBe("Build a New Product or Application")
+    expect(net.records[0].record["Session JSON"]).toEqual(expect.stringContaining("Application services"))
+    expect(net.emails[0].html).toContain("https://calendar.app.google/GsJwYi4ek4fZET5x6")
+    expect(Buffer.from(result.pdf, "base64").subarray(0, 5).toString()).toBe("%PDF-")
+  })
 })

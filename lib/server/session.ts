@@ -15,7 +15,8 @@ const secret = () => {
 }
 const sign = (payload: string) => createHmac("sha256", secret()).update(`alpha-session-v1.${payload}`).digest("base64url")
 
-export function roleFor(email: string): Role {
+function roleFor(email: string, provider: SessionUser["provider"]): Role {
+  if (provider !== "google") return "lead"
   const admins = (process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)
   const clients = (process.env.CLIENT_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)
   const lower = email.toLowerCase()
@@ -23,7 +24,7 @@ export function roleFor(email: string): Role {
 }
 
 export function setSession(response: NextResponse, user: Omit<SessionUser, "exp" | "role">, secure: boolean) {
-  const full: SessionUser = { ...user, role: roleFor(user.email), exp: Date.now() + maxAge * 1000 }
+  const full: SessionUser = { ...user, role: roleFor(user.email, user.provider), exp: Date.now() + maxAge * 1000 }
   const payload = Buffer.from(JSON.stringify(full)).toString("base64url")
   response.cookies.set(sessionCookie, `${payload}.${sign(payload)}`, { httpOnly: true, sameSite: "lax", secure, path: "/", maxAge })
   return full
@@ -39,7 +40,7 @@ export function readSession(request: NextRequest): SessionUser | null {
     const given = Buffer.from(signature)
     if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null
     const user: SessionUser = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"))
-    return user.exp > Date.now() ? { ...user, role: roleFor(user.email) } : null
+    return user.exp > Date.now() ? { ...user, role: roleFor(user.email, user.provider) } : null
   } catch { return null }
 }
 

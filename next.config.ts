@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/careers/submit": [fonts],
     "/api/nda": [fonts],
-    "/api/builder": [fonts],
+    "/api/builder": [fonts, "./node_modules/@fontsource/noto-sans/files/noto-sans-greek-700-normal.woff"],
   },
   async redirects() {
     return [

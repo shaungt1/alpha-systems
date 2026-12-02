@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { ProjectBuilderEntry } from "@/components/project-builder"
 import { SpaceBackdrop } from "@/components/site-content"
+import "./builder.css"
 
 export const metadata: Metadata = {
   title: { absolute: "Alpha Systems | α1 Project Builder" },

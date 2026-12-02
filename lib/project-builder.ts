@@ -3,19 +3,38 @@ import catalog from "@/docs/alpha-discovery-catalog.json"
 export const discovery = catalog
 export type Branch = (typeof catalog.branches)[number]
 export type Choices = Record<string, string[]>
-export type Parameters = { timeline: string; deadline: string; investment: string; resources: string[]; constraints: string[] }
-export type Intake = { purpose: string; choices: Choices; notes: string; industry: string; parameters: Parameters }
+export type Parameters = {
+  timeline: string; deadline: string; investment: string; resources: string[]; constraints: string[]
+  startDate?: string; duration?: number; investmentPreferences?: string[]
+}
+export type Intake = { purpose: string; choices: Choices; notes: string; industry: string; customIndustry?: string; parameters: Parameters }
 
 export function newIntake(purpose = ""): Intake {
   return { purpose, choices: {}, notes: "", industry: "", parameters: { timeline: "", deadline: "", investment: "", resources: [], constraints: [] } }
 }
 
-export const draftKey = "alpha-project-builder:v1"
-export const exclusives = ["unsure", "private", "na", "none"]
+export function restoreIntake(saved: Intake): Intake {
+  const params = saved.parameters
+  const legacyPreference = ["budget-7", "budget-8"].includes(params.investment) ? params.investment : ""
+  return {
+    ...saved,
+    parameters: {
+      ...newIntake().parameters,
+      ...params,
+      investment: legacyPreference ? "" : params.investment,
+      investmentPreferences: [...new Set([...(params.investmentPreferences ?? []), legacyPreference].filter(Boolean))],
+    },
+  }
+}
 
+export const draftKey = "alpha-project-builder:v1"
 export function toggleChoice(current: string[], id: string): string[] {
   if (current.includes(id)) return current.filter((value) => value !== id)
-  return exclusives.includes(id) ? [id] : [...current.filter((value) => !exclusives.includes(value)), id]
+  const preferences = ["unsure", "private", "na"]
+  if (preferences.includes(id)) return [...current, id]
+  return id === "none"
+    ? [...current.filter((value) => preferences.includes(value)), id]
+    : [...current.filter((value) => value !== "none"), id]
 }
 
 export type Item = { id: string; label: string; icon?: string }
@@ -32,12 +51,15 @@ export function compileBrief(branch: Branch, intake: Intake) {
   return {
     purpose: branch.label,
     groups,
-    industry: catalog.industries.find(({ id }) => id === intake.industry)?.label || "",
+    industry: intake.industry === "other" ? intake.customIndustry ?? "" : catalog.industries.find(({ id }) => id === intake.industry)?.label || "",
     notes: intake.notes.trim(),
     roadmap: branch.template.roadmap,
     openQuestions: branch.template.openQuestions,
     parameters: {
       start: intake.parameters.timeline,
+      startDate: intake.parameters.startDate || "",
+      duration: intake.parameters.duration || 0,
+      investmentPreferences: intake.parameters.investmentPreferences ?? [],
       targetCompletion: intake.parameters.deadline,
       investment: catalog.parameters.investment.find(({ id }) => intake.parameters.investment === id) ?? null,
       resources: parameterLabels(branch.resources, intake.parameters.resources, "None Yet", intake.choices["resources:custom"]?.[0]),

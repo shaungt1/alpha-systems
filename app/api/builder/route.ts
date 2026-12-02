@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { hiringPdf } from "@/lib/hiring-pdf"
+import { builderPdf } from "@/lib/builder-pdf"
+import { readBuilderIntake } from "@/lib/server/builder-intake"
+import { planningError, type Entity } from "@/lib/builder-architecture"
 import { boundedBody, isEmail, isRequestId, limit, sameOrigin } from "@/lib/intake-server"
 import { renderEmail, shortRef, type Row } from "@/lib/server/email-layout"
 import { inbox, mailConfigured, sendEmail } from "@/lib/server/mail"
@@ -12,11 +14,13 @@ export const maxDuration = 60
 const json = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } })
 const text = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "")
 const list = (value: unknown, max = 40, each = 300) => (Array.isArray(value) ? value.slice(0, max).map((v) => text(v, each)).filter(Boolean) : [])
+const legacyEntity = (id: string, label: string, icon: string, definition = "Project information supplied by the customer."): Entity =>
+  ({ id, label, icon, definition, kind: "context", relationship: "Provides context", components: [] })
 
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return json({ error: "Open the Project Builder on this website." }, 403)
   if (!limit(request, "builder", 6)) return json({ error: "Too many requests. Try again in a few minutes." }, 429)
-  if (!mailConfigured()) return json({ error: "Email delivery is being configured. Use Download brief for now." }, 503)
+  if (!mailConfigured()) return json({ error: "Email delivery is temporarily unavailable. Save your selections and try again later." }, 503)
   const buffer = await boundedBody(request, 3_500_000)
   if (!buffer) return json({ error: "Your blueprint is too large to send." }, 413)
   const body = (await new Response(new Uint8Array(buffer)).json().catch(() => null)) as Record<string, unknown> | null
@@ -25,14 +29,22 @@ export async function POST(request: NextRequest) {
   const session = readSession(request)
   const id = text(body.id, 40)
   const name = text(body.name, 120) || session?.name || ""
-  const email = (text(body.email, 254) || session?.email || "").toLowerCase()
+  const email = (session?.email || text(body.email, 254)).toLowerCase()
   const company = text(body.company, 150)
   const phone = text(body.phone, 36)
   const optIn = body.optIn === true
-  const createAccount = true
   if (!isRequestId(id) || !name || !isEmail(email)) return json({ error: "Enter your name and a valid email address." }, 422)
 
-  const brief = (body.brief && typeof body.brief === "object" ? body.brief : {}) as Record<string, unknown>
+  const validated = readBuilderIntake(body.intake)
+  if (body.intake !== undefined && !validated) return json({ error: "Choose a valid project purpose." }, 422)
+  const ref = shortRef(id)
+  const now = new Date()
+  if (validated) {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(now)
+    const error = planningError(validated.intake.parameters, today)
+    if (error) return json({ error }, 422)
+  }
+  const brief = validated?.brief ?? (body.brief && typeof body.brief === "object" ? body.brief as Record<string, unknown> : {})
   const params = (brief.parameters && typeof brief.parameters === "object" ? brief.parameters : {}) as Record<string, unknown>
   const groups = Array.isArray(brief.groups) ? brief.groups.slice(0, 30).map((g) => ({ question: text((g as Record<string, unknown>)?.question, 200), options: list((g as Record<string, unknown>)?.options, 40, 150) })).filter((g) => g.question) : []
   const purpose = text(brief.purpose, 150) || "Project"
@@ -42,37 +54,29 @@ export async function POST(request: NextRequest) {
   const resources = list(params.resources, 30, 150)
   const requirements = list(params.requirements, 30, 150)
   const industry = text(brief.industry, 120)
-  const notes = text(brief.notes, 1500)
+  const notes = validated?.intake.notes ?? text(brief.notes, 1500)
   const openQuestions = text(brief.openQuestions, 1000)
-  const start = text(params.start, 80)
+  const start = validated?.intake.parameters.startDate || text(params.start, 80)
   const target = text(params.targetCompletion, 20)
 
-  let figure: { png: Uint8Array; caption: string } | undefined
-  const diagram = text(body.diagram, 3_000_000)
-  if (diagram.startsWith("data:image/png;base64,")) {
-    const png = Buffer.from(diagram.slice(22), "base64")
-    if (png.subarray(1, 4).toString("ascii") === "PNG") figure = { png, caption: "Solution diagram" }
+  // Older sessions submit a compiled brief. Preserve their selections without
+  // treating client-provided labels as trusted catalog definitions.
+  const architecture = validated?.architecture ?? {
+    purpose: legacyEntity("legacy", purpose, "Lightbulb"),
+    context: [
+      ...(industry ? [legacyEntity("industry", industry, "Building2")] : []),
+      ...(notes ? [legacyEntity("idea", "Your design idea", "Lightbulb", notes)] : []),
+    ],
+    sections: [
+      ...groups.map(({ question, options }, index) => ({ id: `discovery-${index}`, title: question, icon: "Workflow", entities: options.map((label, i) => legacyEntity(String(i), label, "Layers")) })),
+      { id: "planning", title: "Timeline and Investment", icon: "CalendarDays", entities: [start && `Preferred start: ${start}`, target && `Target completion: ${target}`, investment].filter(Boolean).map((label, i) => legacyEntity(String(i), label, "CalendarDays")) },
+      { id: "resources", title: "Available resources", icon: "Boxes", entities: resources.map((label, i) => legacyEntity(String(i), label, "Boxes")) },
+      { id: "constraints", title: "Special requirements", icon: "ShieldCheck", entities: requirements.map((label, i) => legacyEntity(String(i), label, "ShieldCheck")) },
+    ],
   }
-
-  const ref = shortRef(id)
-  const now = new Date()
   let pdf: string
   try {
-    pdf = await hiringPdf("Project Blueprint", `Blueprint reference: ${ref} · Prepared for ${name}${company ? `, ${company}` : ""}`, now, [
-      { label: "Prepared for", text: [name, company, email].filter(Boolean).join("\n") },
-      { label: "Project direction", text: purpose },
-      ...groups.map((g) => ({ label: g.question, text: g.options.join(", ") })),
-      { label: "Industry", text: industry },
-      { label: "Conceptual workflow", text: steps.map((s, i) => `${i + 1}. ${s}`).join("\n") },
-      { label: "Proposed roadmap", text: roadmap.map((r, i) => `${i + 1}. ${r}`).join("\n") },
-      { label: "Timeline", text: [start && `Preferred start: ${start}`, target && `Target completion: ${target}`].filter(Boolean).join("\n") },
-      { label: "Anticipated investment", text: investment },
-      { label: "Available resources", text: resources.join(", ") },
-      { label: "Special requirements", text: requirements.join(", ") },
-      { label: "Notes", text: notes },
-      { label: "Open questions for discovery", text: openQuestions },
-      { label: "About this blueprint", text: `This is a preliminary, conceptual plan created with the Alpha Systems α1 Project Builder. It is not a quote or a commitment. Choose a time to turn it into an engineering plan: ${contact.booking} · ${companyInfo.phone}` },
-    ], figure)
+    pdf = await builderPdf({ architecture, name, company, reference: ref, date: now, steps, roadmap, openQuestions, duration: validated?.intake.parameters.duration ?? 0 })
   } catch (error) {
     console.error("[builder] pdf failed", error)
     return json({ error: "We couldn’t create your blueprint PDF. Please try again." }, 500)
@@ -80,8 +84,8 @@ export async function POST(request: NextRequest) {
 
   const slug = (company || name).replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "blueprint"
   const filename = `alpha-systems-blueprint-${slug}-${ref}.pdf`
-  const session_json = JSON.stringify({ version: 1, reference: ref, created: now.toISOString(), purpose, groups, industry, steps, roadmap, parameters: { start, target, investment, resources, requirements }, notes, openQuestions }, null, 2)
-  const leadRows: Row[] = [["Name", name], ["Email", email], ["Company", company], ["Phone", phone], ["Signed in with", session?.provider === "google" ? "Google" : "Name & email"], ["Joined mailing list", optIn], ["Created client account", createAccount || Boolean(session)]]
+  const session_json = JSON.stringify({ version: 2, reference: ref, created: now.toISOString(), purpose, groups, industry, steps, roadmap, parameters: { start, target, investment, resources, requirements }, notes, openQuestions, intake: validated?.intake, architecture }, null, 2)
+  const leadRows: Row[] = [["Name", name], ["Email", email], ["Company", company], ["Phone", phone], ["Signed in with", session?.provider === "google" ? "Google" : "Name & email"], ["Joined mailing list", optIn], ["Created client account", !session]]
 
   const saved = await saveRecord({
     type: "builder", reference: ref, label: `${company || name} – ${purpose}`,

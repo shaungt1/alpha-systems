@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
   // The ID token came straight from Google's token endpoint over TLS, so its claims can be read directly.
   let claims: IdToken
   try { claims = JSON.parse(Buffer.from(tokens.id_token.split(".")[1], "base64url").toString("utf8")) } catch { return fail("token") }
-  if (claims.aud !== clientId || !["https://accounts.google.com", "accounts.google.com"].includes(claims.iss || "") || !claims.email || claims.email_verified === false) return fail("claims")
+  if (claims.aud !== clientId || !["https://accounts.google.com", "accounts.google.com"].includes(claims.iss || "") || !claims.email || claims.email_verified !== true) return fail("claims")
 
   const next = safeNext(saved.next || null)
   const target = new URL(next, origin)
