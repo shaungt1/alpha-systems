@@ -165,16 +165,17 @@ export async function builderPdf(input: PdfInput) {
   write(contact.briefings, left, 118, 11, regular, cyan)
   write("Preliminary engineering concept for discovery and validation", left, 55, 9, regular, cyan)
 
-  function next(part: string, title: string) {
+  function next(part: string, title: string, schematicOpacity = .24) {
     page = doc.addPage([612, 792])
     page.drawRectangle({ x: 0, y: 684, width: 612, height: 108, color: navy })
-    if (watermark) page.drawImage(watermark, { x: 308, y: 692, ...watermark.scaleToFit(280, 92), opacity: .24 })
+    if (watermark) page.drawImage(watermark, { x: 308, y: 692, ...watermark.scaleToFit(280, 92), opacity: schematicOpacity })
     write(`ALPHA SYSTEMS  /  ${part}`, left, 753, 10, bold, cyan)
     write(title, left, 711, 26, bold, white)
     y = 651
   }
   const visualTitle = "Visual engineering blueprint"
-  const writtenTitle = "Written project explanation"
+  const writtenTitle = "Project brief"
+  const writtenPart = workflow.length ? "PART IV" : "PART III"
   const heading = (label: string, icon: string) => {
     const rows = wrap(label, bold, 12, width - 31)
     drawIcon(page, icon, left + 4, y + 5)
@@ -188,7 +189,7 @@ export async function builderPdf(input: PdfInput) {
     drawIcon(page, entity.icon, x + 9, centerY + 7, blue, 14)
     rows.forEach((row, i) => write(row, x + 30, centerY + (rows.length - 1) * 6 - 3 - i * 12, 9, bold))
   }
-  next("PART II", visualTitle)
+  next("PART II", visualTitle, .5)
   write("Branches on the right show potential components to assess during discovery.", left, y, 9, regular, muted)
   y -= 29
   for (const [index, section] of content.entries()) {
@@ -235,16 +236,62 @@ export async function builderPdf(input: PdfInput) {
     y -= 13
   }
 
-  next("PART III", writtenTitle)
+  if (workflow.length) {
+    next("PART III", "Delivery workflow")
+    write("Proposed delivery phases and the work we would confirm with you.", left, y, 10, regular, muted)
+    y -= 22
+    if (industry) {
+      for (const row of wrap(`Industry · ${industry.label}`, bold, 10, width)) {
+        write(row, left, y, 10, bold, blue)
+        y -= 15
+      }
+    }
+    y -= 12
+    const x = left + 18
+    const phaseWidth = 298
+    const branchX = x + phaseWidth + 13
+    const activityX = branchX + 15
+    let previousBottom: number | undefined
+    for (const [index, phase] of workflow.entries()) {
+      const titleRows = wrap(phase.title, bold, 11, phaseWidth - 52)
+      const descriptionRows = wrap(phase.description, regular, 9.5, phaseWidth - 28)
+      const height = Math.max(91, 42 + titleRows.length * 14 + descriptionRows.length * 13)
+      const bottom = y - height
+      const center = (y + bottom) / 2
+      const axis = x + 25
+      const phaseEdge = x + phaseWidth
+      if (previousBottom !== undefined) {
+        wire(axis, previousBottom, axis, y + 2)
+        wire(axis - 4, y + 7, axis, y + 2)
+        wire(axis + 4, y + 7, axis, y + 2)
+      }
+      rect(x, bottom, phaseWidth, height)
+      drawIcon(page, phase.icon, x + 14, y - 13, blue, 20)
+      titleRows.forEach((row, i) => write(row, x + 44, y - 26 - i * 14, 11, bold, blue))
+      descriptionRows.forEach((row, i) => write(row, x + 14, y - 34 - titleRows.length * 14 - i * 13, 9.5))
+      write(String(index + 1).padStart(2, "0"), x + 15, bottom + 9, 8, bold, muted)
+      wire(phaseEdge, center, branchX, center)
+      phase.activities.forEach((label, activity) => {
+        const target = center + (phase.activities.length - 1) * 21 - activity * 42
+        wire(branchX, center, branchX, target)
+        wire(branchX, target, activityX, target)
+        graphicNode({ label, icon: "GitBranch" }, activityX, target, right - activityX, true)
+      })
+      previousBottom = bottom
+      y = bottom - 23
+    }
+  }
+
+  next(writtenPart, writtenTitle)
   function paragraph(value: string, x = left, size = 10, color = navy) {
     for (const row of wrap(value, regular, size, right - x)) {
-      if (y < 63) next("PART III", writtenTitle)
+      if (y < 63) next(writtenPart, writtenTitle)
       write(row, x, y, size, regular, color)
       y -= 14
     }
   }
   for (const [index, section] of content.entries()) {
-    if (y < 155) next("PART III", writtenTitle)
+    if (y < 155) next(writtenPart, writtenTitle)
     const title = `${index + 1}. ${section.title}`
     heading(title, section.icon)
     paragraph(section.lead, left + 29, 10, muted)
@@ -253,7 +300,7 @@ export async function builderPdf(input: PdfInput) {
     for (const entity of section.entities) {
       const labels = wrap(entity.label, bold, 10.5, width - 31)
       if (y - labels.length * 15 < 95) {
-        next("PART III", writtenTitle)
+        next(writtenPart, writtenTitle)
         heading(`${title} (continued)`, section.icon)
       }
       drawIcon(page, entity.icon, left + 4, y + 5, blue, 15)
@@ -265,28 +312,17 @@ export async function builderPdf(input: PdfInput) {
     y -= 8
   }
   const contactMinimumY = 153
-  if (workflow.length || input.steps.length || input.roadmap.length || input.openQuestions) {
-    const workflowHeight = workflow.reduce((total, { description, activities }) => total + 26
-      + 14 * (wrap(description, regular, 10, width - 29).length + wrap(activities.join(" · "), regular, 9, width - 29).length), 0)
+  if (input.openQuestions || (!workflow.length && (input.steps.length || input.roadmap.length))) {
     const questionsHeight = input.openQuestions ? 9 + 14 * wrap(input.openQuestions, regular, 10, width).length : 0
-    if (y < workflowHeight + questionsHeight + contactMinimumY + 34) next("PART III", writtenTitle)
+    if (y < questionsHeight + contactMinimumY + 34) next(writtenPart, writtenTitle)
     heading("Proposed next steps", "Workflow")
-    if (workflow.length) {
-      workflow.forEach(({ title, description, activities }, index) => {
-        if (y < 128) next("PART III", writtenTitle)
-        write(`${index + 1}. ${title}`, left + 29, y, 10.5, bold)
-        y -= 17
-        paragraph(description, left + 29)
-        paragraph(activities.join(" · "), left + 29, 9, muted)
-        y -= 9
-      })
-    } else {
+    if (!workflow.length) {
       if (input.steps.length) { paragraph(`Conceptual workflow: ${input.steps.join(" / ")}`); y -= 9 }
       input.roadmap.forEach((item, index) => paragraph(`${index + 1}. ${item}`))
     }
     if (input.openQuestions) { y -= 9; paragraph(input.openQuestions) }
   }
-  if (y < contactMinimumY) next("PART III", writtenTitle)
+  if (y < contactMinimumY) next(writtenPart, writtenTitle)
   y -= 14
   heading("Connect with Alpha Systems", "CalendarDays")
   paragraph("Book a consultation to review your blueprint, confirm the scope, and decide what to tackle first.", left + 29)

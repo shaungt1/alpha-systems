@@ -360,7 +360,7 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
                     <ol className="brief-next-steps">{workflow.map(({ title, description }) => <li key={title}><strong>{title}.</strong> {description}</li>)}</ol>
                     <p>{brief.openQuestions}</p>
                   </section>
-                  <details className="brief-contact">
+                  <details className="brief-contact" open>
                     <summary>Connect with Alpha Systems</summary>
                     <div className="brief-contact-body">
                       <div>

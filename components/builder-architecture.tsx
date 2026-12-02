@@ -45,11 +45,9 @@ export function ArchitectureCanvas({ architecture }: { architecture: Architectur
 
   return <div className="architecture-diagram" aria-label="Project architecture">
     <ArchitectureBand number={1} title="Purpose and context" icon={purpose.icon}>
-      <div className="architecture-context" data-has-idea={Boolean(idea)}>
-        <div className="architecture-context-main">
-          {industry && <ArchitectureNode key={industry.label} entity={industry} caption="Industry" />}
-          <ArchitectureNode key={purpose.id} entity={purpose} caption="Project direction" />
-        </div>
+      <div className="architecture-context">
+        <ArchitectureNode key={purpose.id} entity={purpose} caption="Project direction" />
+        {industry && <ArchitectureNode key={industry.label} entity={industry} caption="Industry" />}
         {idea && <ArchitectureNode entity={idea} />}
       </div>
     </ArchitectureBand>
