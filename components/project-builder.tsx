@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
-import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
@@ -15,14 +14,15 @@ import { BlueprintCapture } from "@/components/blueprint-capture"
 import { BuilderSchematic } from "@/components/builder-schematic"
 import { BuilderWelcome } from "@/components/builder-welcome"
 import { BuilderIcon } from "@/components/builder-icons"
+import { ArchitectureCanvas } from "@/components/builder-architecture"
+import { BuilderWorkflow } from "@/components/builder-workflow"
 import { BuilderPanel, IndustryField, OptionGrid, SectionPreferences } from "@/components/builder-fields"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { company, contact } from "@/lib/site"
-import { compileBrief, discovery, downloadFile, draftKey, initialSteps, newIntake, restoreIntake, toggleChoice, type BlueprintStep, type Intake, type Parameters } from "@/lib/project-builder"
+import { compileBrief, discovery, downloadFile, draftKey, newIntake, restoreIntake, toggleChoice, type Intake, type Parameters } from "@/lib/project-builder"
 import { composeArchitecture, durationLabel, investmentPreferences, investmentRanges, noConstraints, noResources, planningError, startWindows, type Entity } from "@/lib/builder-architecture"
+import { briefSections, deliveryWorkflow } from "@/lib/builder-review"
 
-const Canvas = dynamic(() => import("./blueprint-canvas").then((module) => module.BlueprintCanvas), { ssr: false, loading: () => <div className="canvas-loading">Loading diagram…</div> })
-const ArchitectureCanvas = dynamic(() => import("./builder-architecture").then((module) => module.ArchitectureCanvas), { ssr: false, loading: () => <div className="canvas-loading">Loading architecture…</div> })
 const stageLabels = ["Purpose", "Project Discovery", "Timeline and Investment", "Resources and Special Requirements"]
 const headings = [
   "Your vision. Engineered.",
@@ -33,7 +33,7 @@ const headings = [
   "Your solution blueprint",
   "Connect & export",
 ]
-const viewLabels = ["Architecture", "Workflow diagram", "Workflow", "Roadmap", "Project brief"] as const
+const viewLabels = ["Architecture", "Workflow diagram", "Project brief"] as const
 type View = (typeof viewLabels)[number]
 const bookingUrl = contact.booking
 const subscribeToHydration = () => () => {}
@@ -71,7 +71,8 @@ function EntityDetails({ entity }: { entity: Entity }) {
 }
 
 const pendingKey = "alpha-builder-pending"
-type Pending = { intake: Intake; steps: BlueprintStep[] }
+type Pending = { intake: Intake }
+type Draft = Intake & { lastStep?: number; reviewed?: boolean }
 
 /** Returning from "Continue with Google": restore the blueprint so the download dialog can reopen. */
 function takePending(resumeExport: boolean): Pending | null {
@@ -90,13 +91,12 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
   const [sheetOpen, setSheetOpen] = useState(false)
   const [sheetExpanded, setSheetExpanded] = useState(false)
   const sheetToggle = useRef<HTMLButtonElement>(null)
-  const [steps, setSteps] = useState<BlueprintStep[]>(() => pending?.steps ?? [])
+  const [lastStep, setLastStep] = useState(pending ? 4 : 1)
+  const [reviewed, setReviewed] = useState(Boolean(pending))
   const [view, setView] = useState<View>("Architecture")
-  const [locked, setLocked] = useState(false)
   const [paused, setPaused] = useState(false)
   const [replay, setReplay] = useState(0)
   const [status, setStatus] = useState("")
-  const [newStep, setNewStep] = useState("")
   const [exportReady, setExportReady] = useState(false)
   const autoCapture = Boolean(pending)
   const qr = useRef<SVGSVGElement>(null)
@@ -104,6 +104,8 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
   const branch = discovery.branches.find(({ id }) => id === intake.purpose)
   const brief = branch && compileBrief(branch, intake)
   const architecture = useMemo(() => branch && composeArchitecture(branch, intake), [branch, intake])
+  const sections = architecture ? briefSections(architecture) : []
+  const workflow = deliveryWorkflow(intake.purpose)
   const params = intake.parameters
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
   const scheduleError = planningError(params, today)
@@ -116,7 +118,7 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
 
   function rememberForGoogle() {
     try {
-      sessionStorage.setItem(pendingKey, JSON.stringify({ intake, steps }))
+      sessionStorage.setItem(pendingKey, JSON.stringify({ intake }))
       return true
     } catch {
       return false
@@ -130,13 +132,16 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
       setSheetOpen(false)
       setSheetExpanded(false)
     }
+    if (next >= 1 && next <= 4) setLastStep((previous) => Math.max(previous, next))
     setStage(next)
   }
 
   function choosePurpose(purpose: string) {
     if (purpose === intake.purpose) return
     setIntake(newIntake(purpose))
-    setSteps([])
+    setLastStep(1)
+    setReviewed(false)
+    setExportReady(false)
   }
 
   function choose(group: string, id: string) {
@@ -159,8 +164,7 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
 
   function generate() {
     if (!branch || scheduleError) return
-    if (!steps.length) setSteps(initialSteps(branch))
-    setLocked(false)
+    setReviewed(true)
     setView("Architecture")
     go(5)
   }
@@ -168,7 +172,7 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
   function saveDraft() {
     try {
       const choices = Object.fromEntries(Object.entries(intake.choices).filter(([key]) => !key.endsWith(":custom")))
-      localStorage.setItem(draftKey, JSON.stringify({ ...intake, notes: "", customIndustry: "", choices }))
+      localStorage.setItem(draftKey, JSON.stringify({ ...intake, notes: "", customIndustry: "", choices, lastStep, reviewed }))
       setStatus("Selections saved on this device.")
     } catch { setStatus("This browser could not save the draft.") }
   }
@@ -177,12 +181,17 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
     try {
       const raw = localStorage.getItem(draftKey)
       if (!raw) { setStatus("There’s no saved draft on this device."); return }
-      const saved: Intake = JSON.parse(raw)
+      const saved: Draft = JSON.parse(raw)
       const match = discovery.branches.find(({ id }) => saved.purpose === id)
       if (!match || !saved.parameters || !saved.choices) throw new Error("Invalid draft")
-      setIntake(restoreIntake({ ...saved, notes: "" }))
-      setSteps([])
-      go(2)
+      const { lastStep: savedStep, reviewed: savedReview, ...savedIntake } = saved
+      const restored = restoreIntake({ ...savedIntake, notes: "" })
+      const accessibleStep = savedStep === 3 || savedStep === 4 ? savedStep : 2
+      setIntake(restored)
+      setLastStep(accessibleStep)
+      setReviewed(savedReview === true && accessibleStep === 4)
+      setExportReady(false)
+      go(planningError(restored.parameters, today) && accessibleStep === 4 ? 3 : accessibleStep)
     } catch { setStatus("The saved draft could not be opened. You can start a new project.") }
   }
 
@@ -191,35 +200,13 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
     catch { setStatus("This browser could not clear the draft.") }
   }
 
-  function alterStep(index: number, direction: number) {
-    const target = index + direction
-    if (locked || target < 0 || target >= steps.length) return
-    setSteps((current) => current.map((step, position) => {
-      if (position === index || position === target) {
-        const swap = current[position === index ? target : index]
-        return { ...swap, x: step.x, y: step.y }
-      }
-      return step
-    }))
-  }
-
   function summaryText() {
     if (!brief) return ""
-    return ["Alpha Systems | α1 Project Builder", "Preliminary solution blueprint", brief.purpose,
-      ...brief.groups.map((group) => `${group.question} ${group.options.join(", ")}`),
-      ...(brief.industry ? [`Industry: ${brief.industry}`] : []),
-      `Conceptual workflow: ${steps.map((step) => step.label).join(" → ")}`,
-      "Proposed roadmap:", ...brief.roadmap.map((item) => `- ${item}`),
-      `Open questions: ${brief.openQuestions}`,
-      ...(brief.parameters.start ? [`Preferred start: ${brief.parameters.start}`] : []),
-      ...(brief.parameters.startDate ? [`Start date: ${brief.parameters.startDate}`] : []),
-      ...(brief.parameters.duration ? [`Desired duration: ${durationLabel(brief.parameters.duration)}`] : []),
-      ...(brief.parameters.investment ? [`Investment: ${brief.parameters.investment.label}`] : []),
-      ...((architecture?.sections.find(({ id }) => id === "planning")?.entities ?? []).filter(({ kind }) => kind === "preference").map(({ label }) => label)),
-      ...(brief.parameters.targetCompletion ? [`Target completion: ${brief.parameters.targetCompletion}`] : []),
-      ...(brief.parameters.resources.length ? [`Available resources: ${brief.parameters.resources.join(", ")}`] : []),
-      ...(brief.parameters.requirements.length ? [`Special requirements: ${brief.parameters.requirements.join(", ")}`] : []),
-      ...(brief.notes ? [`Notes: ${brief.notes}`] : []),
+    return ["Alpha Systems | α1 Project Builder", "Preliminary solution blueprint",
+      ...sections.flatMap(({ title, lead, entities }, index) => ["", `${index + 1}. ${title}`, lead,
+        ...(entities.length ? entities.flatMap(({ label, definition }) => [label, definition]) : ["Open for discussion"])]),
+      "", "Proposed next steps", ...workflow.map(({ title, description }, index) => `${index + 1}. ${title}. ${description}`),
+      brief.openQuestions, "", `Schedule a consultation: ${bookingUrl}`, `Text or call ${company.phone}`,
     ].join("\n")
   }
 
@@ -242,6 +229,7 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
                 {stage === 2 && <p className="builder-lead">Choose what applies to your project. Every field on this step is optional.</p>}
                 {stage === 3 && <p className="builder-lead">Share any timing or investment preferences that would help us scope the work.</p>}
                 {stage === 4 && <p className="builder-lead">Identify the resources you already have and any boundaries we should plan for.</p>}
+                {stage === 5 && brief && <p className="builder-lead">{brief.purpose}. Review what your solution could include and how we’d deliver it.</p>}
               </div>
               <div className="builder-schematic-panel">
                 <BuilderSchematic purpose={stage === 0 ? "workspace" : branch?.id ?? "ai-integration"} paused={motionPaused} replay={replay} />
@@ -257,10 +245,19 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
                   aria-controls={sheetOpen ? "builder-live-architecture" : undefined} disabled={!architecture} onClick={() => changeSheet(!sheetOpen)}>
                   <Network size={17} aria-hidden="true" /> {sheetOpen ? "Hide live blueprint" : "Open live blueprint"}
                 </button>
+                {reviewed && <button className="action primary" type="button" onClick={() => scheduleError ? go(3) : generate()}>Review blueprint</button>}
               </div>
-              <ol className="stepper" aria-label="Planning progress">{stageLabels.map((label, index) => <li key={label} aria-current={stage === index + 1 ? "step" : undefined}>
-                {stage > index + 1 ? <button type="button" onClick={() => go(index + 1)}><Check size={17} aria-hidden="true" />{label}</button> : <span><b>{index + 1}</b>{label}</span>}
-              </li>)}</ol>
+              <ol className="stepper" aria-label="Planning progress">{stageLabels.map((label, index) => {
+                const step = index + 1
+                const completed = step < lastStep || (step === 4 && reviewed)
+                const current = stage === step
+                const marker = completed ? <Check size={17} aria-hidden="true" /> : <b>{step}</b>
+                return <li key={label} aria-current={current ? "step" : undefined}>
+                  {step <= lastStep && !current
+                    ? <button type="button" onClick={() => go(step === 4 && scheduleError ? 3 : step)}>{marker}{label}</button>
+                    : <span>{marker}{label}</span>}
+                </li>
+              })}</ol>
             </>}
             {stage === 0 && <BuilderWelcome start={() => go(1)} resume={resumeDraft} clear={clearDraft} status={status} />}
             {stage === 1 && <>
@@ -347,21 +344,36 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
               <div className="builder-actions spread"><button className="action outline" onClick={() => go(3)}>Back</button><button className="action primary" disabled={Boolean(scheduleError)} onClick={generate}>Generate my project plan</button></div>
             </>}
             {stage === 5 && brief && architecture && <>
-              <p className="builder-lead">{brief.purpose}. This conceptual plan gives us a starting point for engineering discovery.</p>
               <div className="glass workspace">
                 <div className="workspace-toolbar"><div className="pills" aria-label="Blueprint views">{viewLabels.map((item) => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item}</button>)}</div>
-                  <button className="quiet-button" aria-pressed={locked} onClick={() => setLocked((value) => !value)}>{locked ? "Unlock blueprint" : "Lock blueprint"}</button>
                 </div>
-                {view === "Architecture" && <><ArchitectureCanvas architecture={architecture} paused={motionPaused} /><div className="canvas-caption">Select a node to inspect it. Use the canvas controls to zoom or fit the diagram.</div></>}
-                {view === "Workflow diagram" && <><Canvas steps={steps} setSteps={setSteps} locked={locked} paused={motionPaused} /><div className="canvas-caption">Drag nodes to arrange them, or use Workflow to edit the order.</div></>}
-                {view === "Workflow" && <div className="workspace-pane"><ol className="workflow-list">{steps.map((step, index) => <li key={step.id}><Input aria-label={`Step ${index + 1}`} disabled={locked} maxLength={100} value={step.label} onChange={(event) => setSteps((current) => current.map((item) => item.id === step.id ? { ...item, label: event.target.value } : item))} /><button className="quiet-button" disabled={locked || index === 0} onClick={() => alterStep(index, -1)} aria-label={`Move step ${index + 1} up`}>Up</button><button className="quiet-button" disabled={locked || index === steps.length - 1} onClick={() => alterStep(index, 1)} aria-label={`Move step ${index + 1} down`}>Down</button><button className="quiet-button" disabled={locked || steps.length === 1} onClick={() => setSteps((current) => current.filter((item) => item.id !== step.id))} aria-label={`Remove step ${index + 1}`}>Remove</button></li>)}</ol><div className="add-step"><Input aria-label="New step name" maxLength={100} placeholder="Name a new step" value={newStep} disabled={locked} onChange={(event) => setNewStep(event.target.value)} /><button className="action outline" disabled={locked || !newStep.trim() || steps.length >= 12} onClick={() => { setSteps((current) => [...current, { id: crypto.randomUUID(), label: newStep.trim(), x: 24 + (current.length % 3) * 245, y: 40 + Math.floor(current.length / 3) * 125 }]); setNewStep("") }}>Add step</button></div></div>}
-                {view === "Roadmap" && <div className="workspace-pane"><ol className="roadmap">{brief.roadmap.map((item) => <li key={item}>{item}</li>)}</ol></div>}
+                {view === "Architecture" && <ArchitectureCanvas architecture={architecture} />}
+                {view === "Workflow diagram" && <BuilderWorkflow purpose={brief.purpose} industry={brief.industry} phases={workflow} />}
                 {view === "Project brief" && <div className="workspace-pane builder-written">
-                  <section><h2>1. Project overview</h2><EntityDetails entity={architecture.purpose} />{architecture.context.map((entity) => <EntityDetails key={entity.id} entity={entity} />)}</section>
-                  {architecture.sections.filter(({ entities }) => entities.length).map((section, index) => <section key={section.id}>
-                    <h2>{index + 2}. {section.title}</h2>{section.entities.map((entity) => <EntityDetails key={entity.id} entity={entity} />)}
+                  {sections.map((section, index) => <section key={section.id}>
+                    <h2>{index + 1}. {section.title}</h2>
+                    <p>{section.lead}</p>
+                    {section.entities.length ? section.entities.map((entity) => <EntityDetails key={entity.id} entity={entity} />) : <p>Open for discussion.</p>}
                   </section>)}
-                  <section><h2>Proposed next steps</h2><ol className="roadmap">{brief.roadmap.map((item) => <li key={item}>{item}</li>)}</ol><p>{brief.openQuestions}</p></section>
+                  <section>
+                    <h2>Proposed next steps</h2>
+                    <ol className="brief-next-steps">{workflow.map(({ title, description }) => <li key={title}><strong>{title}.</strong> {description}</li>)}</ol>
+                    <p>{brief.openQuestions}</p>
+                  </section>
+                  <details className="brief-contact">
+                    <summary>Connect with Alpha Systems</summary>
+                    <div className="brief-contact-body">
+                      <div>
+                        <p>Book a consultation to review your blueprint, confirm the scope, and decide what to tackle first.</p>
+                        <div className="actions">
+                          <a className="action primary" href={bookingUrl} target="_blank" rel="noreferrer"><CalendarDays size={17} /> Choose a time</a>
+                          <a className="action outline" href={company.phoneHref}><Phone size={17} /> Call {company.phone}</a>
+                          <Link className="quiet-button" href="/contact">View all contact options</Link>
+                        </div>
+                      </div>
+                      <QRCodeSVG value={bookingUrl} marginSize={4} size={144} title="Scan to schedule a project consultation" />
+                    </div>
+                  </details>
                 </div>}
               </div>
               <div className="builder-actions spread"><button className="action outline" onClick={() => go(4)}>Back to requirements</button><button className="action primary" onClick={() => go(6)}>Connect & export</button></div>
@@ -372,10 +384,10 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
                 <BuilderPanel title="Take your blueprint" icon="FileText">
                   <p>Sign up to receive the branded PDF with your architecture diagram and written project brief.</p>
                   <div className="actions">
-                    <BlueprintCapture autoOpen={autoCapture} signInFailed={signInFailed} onBeforeGoogle={rememberForGoogle} onExportReady={() => setExportReady(true)} payload={() => ({ steps: steps.map((step) => step.label), intake })} />
+                    <BlueprintCapture autoOpen={autoCapture} signInFailed={signInFailed} onBeforeGoogle={rememberForGoogle} onExportReady={() => setExportReady(true)} intake={intake} />
                     {exportReady && <>
                       <button className="action outline" onClick={() => downloadFile("alpha-project-brief.txt", summaryText(), "text/plain;charset=utf-8")}>Text brief</button>
-                      <button className="quiet-button" onClick={() => downloadFile("alpha-project-blueprint.json", JSON.stringify({ version: 2, ...brief, architecture, steps }, null, 2), "application/json")}>Export JSON</button>
+                      <button className="quiet-button" onClick={() => downloadFile("alpha-project-blueprint.json", JSON.stringify({ version: 3, ...brief, architecture, sections, workflow }, null, 2), "application/json")}>Export JSON</button>
                     </>}
                   </div>
                 </BuilderPanel>
@@ -407,7 +419,7 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
               </div>
             </div>
             <SheetDescription>Inspect the components and connections as your selections update.</SheetDescription>
-            <ArchitectureCanvas architecture={architecture} paused={motionPaused} followChanges />
+            <ArchitectureCanvas architecture={architecture} />
             <button type="button" className="quiet-button save-builder-draft" onClick={saveDraft}>Save selections on this device</button>
             {status && <p role="status">{status}</p>}
           </SheetContent>

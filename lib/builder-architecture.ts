@@ -1,4 +1,5 @@
 import { definitions } from "./builder-definitions"
+import { discoveryComponents } from "./builder-discovery-components"
 import { discovery, type Branch, type Intake, type Item } from "./project-builder"
 
 export type Component = { label: string; icon: string }
@@ -23,8 +24,9 @@ const review = { label: "Human review", icon: "UserRound" }
 const telemetry = { label: "Telemetry and monitoring", icon: "Activity" }
 const registry: Record<string, Component[]> = {
   "web-application": [frontend, backend, database, { label: "Hosting", icon: "Cloud" }],
-  "website-or-web-application": [frontend, integration, database],
-  "mobile-application": [{ label: "Mobile interface", icon: "Smartphone" }, backend, database],
+  "website-or-web-application": [frontend, { ...backend, label: "Application backend" }, integration, database],
+  "mobile-application": [{ label: "Mobile interface", icon: "Smartphone" }, { label: "On-device storage", icon: "Database" }, { label: "Sync and mobile APIs", icon: "Cloud" }],
+  "business-operations": [{ label: "Team workflows", icon: "Workflow" }, { label: "Operational records", icon: "Database" }, { label: "Approvals and handoffs", icon: "UsersRound" }],
   "desktop-application": [{ label: "Desktop interface", icon: "Monitor" }, { label: "Local processing", icon: "Cpu" }],
   "ai-powered-product": [frontend, model, evaluation],
   "artificial-intelligence": [model, { label: "Model serving", icon: "Server" }, evaluation],
@@ -77,7 +79,7 @@ export function describeChoice(item: Item, section: string): Entity {
     : "Project context supplied by the customer for engineering discovery.")
   return {
     id: item.id, label: item.label, icon, definition,
-    components: preference || section === "investment" || section === "timeline" ? [] : registry[key] ?? (
+    components: preference || section === "investment" || section === "timeline" ? [] : registry[key] ?? discoveryComponents[key] ?? (
       section === "constraints" ? [evaluation] : iconComponents[icon] ?? [evaluation]
     ),
     relationship,

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { builderPdf } from "@/lib/builder-pdf"
 import { readBuilderIntake } from "@/lib/server/builder-intake"
 import { planningError, type Entity } from "@/lib/builder-architecture"
+import { briefSections, deliveryWorkflow } from "@/lib/builder-review"
 import { boundedBody, isEmail, isRequestId, limit, sameOrigin } from "@/lib/intake-server"
 import { renderEmail, shortRef, type Row } from "@/lib/server/email-layout"
 import { inbox, mailConfigured, sendEmail } from "@/lib/server/mail"
@@ -29,11 +30,12 @@ export async function POST(request: NextRequest) {
   const session = readSession(request)
   const id = text(body.id, 40)
   const name = text(body.name, 120) || session?.name || ""
-  const email = (session?.email || text(body.email, 254)).toLowerCase()
+  const deliveryEmail = (body.deliveryEmail === undefined ? session?.email || text(body.email, 254) : text(body.deliveryEmail, 254)).toLowerCase()
+  const accountEmail = session?.email || deliveryEmail
   const company = text(body.company, 150)
   const phone = text(body.phone, 36)
   const optIn = body.optIn === true
-  if (!isRequestId(id) || !name || !isEmail(email)) return json({ error: "Enter your name and a valid email address." }, 422)
+  if (!isRequestId(id) || !name || !isEmail(deliveryEmail)) return json({ error: "Enter your name and a valid delivery email address." }, 422)
 
   const validated = readBuilderIntake(body.intake)
   if (body.intake !== undefined && !validated) return json({ error: "Choose a valid project purpose." }, 422)
@@ -44,12 +46,14 @@ export async function POST(request: NextRequest) {
     const error = planningError(validated.intake.parameters, today)
     if (error) return json({ error }, 422)
   }
-  const brief = validated?.brief ?? (body.brief && typeof body.brief === "object" ? body.brief as Record<string, unknown> : {})
+  const legacyBrief = body.brief && typeof body.brief === "object" ? body.brief as Record<string, unknown> : {}
+  const brief = validated?.brief ?? legacyBrief
   const params = (brief.parameters && typeof brief.parameters === "object" ? brief.parameters : {}) as Record<string, unknown>
   const groups = Array.isArray(brief.groups) ? brief.groups.slice(0, 30).map((g) => ({ question: text((g as Record<string, unknown>)?.question, 200), options: list((g as Record<string, unknown>)?.options, 40, 150) })).filter((g) => g.question) : []
   const purpose = text(brief.purpose, 150) || "Project"
-  const steps = list(body.steps, 40, 120)
-  const roadmap = list(brief.roadmap, 30, 300)
+  const workflow = validated ? deliveryWorkflow(validated.intake.purpose) : []
+  const steps = validated ? workflow.map(({ title }) => title) : list(body.steps, 40, 120)
+  const roadmap = validated ? [] : list(legacyBrief.roadmap, 30, 300)
   const investment = text((params.investment as Record<string, unknown> | null)?.label, 80)
   const resources = list(params.resources, 30, 150)
   const requirements = list(params.requirements, 30, 150)
@@ -84,29 +88,29 @@ export async function POST(request: NextRequest) {
 
   const slug = (company || name).replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "blueprint"
   const filename = `alpha-systems-blueprint-${slug}-${ref}.pdf`
-  const session_json = JSON.stringify({ version: 2, reference: ref, created: now.toISOString(), purpose, groups, industry, steps, roadmap, parameters: { start, target, investment, resources, requirements }, notes, openQuestions, intake: validated?.intake, architecture }, null, 2)
-  const leadRows: Row[] = [["Name", name], ["Email", email], ["Company", company], ["Phone", phone], ["Signed in with", session?.provider === "google" ? "Google" : "Name & email"], ["Joined mailing list", optIn], ["Created client account", !session]]
+  const session_json = JSON.stringify({ version: 3, reference: ref, created: now.toISOString(), purpose, groups, industry, steps, roadmap, workflow, parameters: { start, target, investment, resources, requirements }, notes, openQuestions, intake: validated?.intake, architecture, sections: briefSections(architecture) }, null, 2)
+  const leadRows: Row[] = [["Name", name], ["Email", accountEmail], ["Delivery email", deliveryEmail === accountEmail ? "" : deliveryEmail], ["Company", company], ["Phone", phone], ["Signed in with", session?.provider === "google" ? "Google" : "Name & email"], ["Joined mailing list", optIn], ["Created client account", !session]]
 
   const saved = await saveRecord({
     type: "builder", reference: ref, label: `${company || name} – ${purpose}`,
     record: { ...Object.fromEntries(leadRows), Purpose: purpose, Industry: industry, Investment: investment, Start: start, "Target completion": target, Workflow: steps.join(" → "), "Session JSON": session_json.slice(0, 45_000), Status: "New lead" },
     files: [{ filename, mimeType: "application/pdf", content: pdf }, { filename: `blueprint-session-${ref}.json`, mimeType: "application/json", content: Buffer.from(session_json).toString("base64") }],
   })
-  if (optIn) await saveRecord({ type: "mailing", reference: ref, label: email, record: { Email: email, Name: name, Company: company, Source: "Project Builder", Consent: "Opted in on Project Builder download", "Consented at": now.toISOString() } })
+  if (optIn) await saveRecord({ type: "mailing", reference: ref, label: accountEmail, record: { Email: accountEmail, Name: name, Company: company, Source: "Project Builder", Consent: "Opted in on Project Builder download", "Consented at": now.toISOString() } })
 
   const clientCopy = renderEmail({
     preheader: "Your α1 Project Builder blueprint is attached.",
-    eyebrow: "Your project roadmap", title: `${purpose} — your blueprint`,
+    eyebrow: "Your project blueprint", title: `${purpose} — your blueprint`,
     intro: `Hi ${name.split(" ")[0]}, thanks for planning your project with Alpha Systems. Your blueprint is attached as a PDF. We’d love to help you take the next step on your journey.`,
     sections: [
-      { heading: "Your plan at a glance", rows: [["Direction", purpose], ["Industry", industry], ["Workflow", steps.join(" → ")], ["Investment", investment], ["Reference", ref]] },
-      { heading: "Proposed roadmap", list: roadmap },
+      { heading: "Your plan at a glance", rows: [["Direction", purpose], ["Industry", industry], ["Investment", investment], ["Reference", ref]] },
+      { heading: "Proposed delivery workflow", list: workflow.length ? workflow.map(({ title, description }) => `${title}. ${description}`) : roadmap.length ? roadmap : steps },
       { heading: "What happens next", paragraphs: [`Choose a time on our calendar to walk through your blueprint. You can also reply to this email, text, or call ${companyInfo.phone}.`] },
     ],
     button: { label: "Choose a time", href: contact.booking },
     note: optIn ? "You joined the Alpha Systems mailing list. You can unsubscribe at any time by replying “unsubscribe”." : undefined,
   })
-  const delivered = await sendEmail({ to: email, replyTo: inbox.builder(), subject: `Your Alpha Systems project roadmap (Ref ${ref})`, attachments: [{ filename, content: pdf }], ...clientCopy }, `builder/${id}/client`)
+  const delivered = await sendEmail({ to: deliveryEmail, replyTo: inbox.builder(), subject: `Your Alpha Systems project blueprint (Ref ${ref})`, attachments: [{ filename, content: pdf }], ...clientCopy }, `builder/${id}/client`)
 
   const lead = renderEmail({
     preheader: `${name} just finished a blueprint: ${purpose}`, eyebrow: "🔥 New Project Builder lead", title: `${name}${company ? ` · ${company}` : ""}`,
@@ -120,12 +124,12 @@ export async function POST(request: NextRequest) {
     ],
     button: saved.ok && saved.folderUrl ? { label: "Open blueprint folder", href: saved.folderUrl } : undefined,
   })
-  await sendEmail({ to: inbox.builder(), replyTo: email, subject: `🧭🔥 NEW PROJECT BLUEPRINT — ${name}${company ? ` · ${company}` : ""} — FOLLOW UP! (Ref ${ref})`, attachments: [{ filename, content: pdf }], ...lead }, `builder/${id}/lead`)
+  await sendEmail({ to: inbox.builder(), replyTo: accountEmail, subject: `🧭🔥 NEW PROJECT BLUEPRINT — ${name}${company ? ` · ${company}` : ""} — FOLLOW UP! (Ref ${ref})`, attachments: [{ filename, content: pdf }], ...lead }, `builder/${id}/lead`)
 
   const response = json({ accepted: true, reference: ref, emailed: delivered.ok, pdf })
   if (!session) {
-    const user = setSession(response, { email, name, provider: "email" }, request.nextUrl.protocol === "https:")
-    await saveRecord({ type: "account", reference: ref, label: email, record: { Email: email, Name: name, Company: company, Provider: "Name & email", Role: user.role, "Signed up from": "Project Builder" } })
+    const user = setSession(response, { email: accountEmail, name, provider: "email" }, request.nextUrl.protocol === "https:")
+    await saveRecord({ type: "account", reference: ref, label: accountEmail, record: { Email: accountEmail, Name: name, Company: company, Provider: "Name & email", Role: user.role, "Signed up from": "Project Builder" } })
   }
   return response
 }

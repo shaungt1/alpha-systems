@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { POST as nda } from "@/app/api/nda/route"
 import { POST as builder } from "@/app/api/builder/route"
+import { NextResponse } from "next/server"
+import { setSession } from "@/lib/server/session"
 import { formRequest, jsonRequest, mockNetwork, pdfBytes, setEnv, uuid } from "./helpers"
 
 const person = { name: "Sam Founder", title: "CEO", company: "Startup Co", email: "sam@startup.co", phone: "555-0101" }
@@ -84,6 +86,24 @@ describe("POST /api/builder", () => {
     expect((await builder(jsonRequest("/api/builder", { id: uuid(), name: "", email: "x", brief }))).status).toBe(422)
   })
 
+  it("uses the edited delivery email without changing the signed-in account", async () => {
+    const net = mockNetwork()
+    const signIn = NextResponse.json({})
+    setSession(signIn, { email: "account@example.com", name: "Lee", provider: "google" }, false)
+    const Cookie = signIn.headers.get("set-cookie")!.split(";")[0]
+    const res = await builder(jsonRequest("/api/builder", {
+      id: uuid(), deliveryEmail: "Delivery@Example.com", optIn: true, brief,
+    }, { Cookie }))
+    expect(res.status).toBe(200)
+    expect(res.headers.get("set-cookie")).toBeNull()
+    expect(net.emails[0].to).toEqual(["delivery@example.com"])
+    expect(net.emails[1].reply_to).toBe("account@example.com")
+    expect(net.records.map(({ type }) => type)).toEqual(["builder", "mailing"])
+    expect(net.records[0].record).toMatchObject({ Email: "account@example.com", "Delivery email": "delivery@example.com" })
+    expect(net.records[1].record.Email).toBe("account@example.com")
+    expect((await builder(jsonRequest("/api/builder", { id: uuid(), deliveryEmail: "", brief }, { Cookie }))).status).toBe(422)
+  })
+
   it("exports the current architecture payload and uses the project booking calendar", async () => {
     const net = mockNetwork()
     const res = await builder(jsonRequest("/api/builder", {
@@ -100,6 +120,7 @@ describe("POST /api/builder", () => {
     expect(res.status, JSON.stringify(result)).toBe(200)
     expect(net.records[0].record.Purpose).toBe("Build a New Product or Application")
     expect(net.records[0].record["Session JSON"]).toEqual(expect.stringContaining("Application services"))
+    expect(net.records[0].record.Workflow).toContain("Define the first release")
     expect(net.emails[0].html).toContain("https://calendar.app.google/GsJwYi4ek4fZET5x6")
     expect(Buffer.from(result.pdf, "base64").subarray(0, 5).toString()).toBe("%PDF-")
   })

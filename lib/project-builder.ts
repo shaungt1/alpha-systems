@@ -38,7 +38,6 @@ export function toggleChoice(current: string[], id: string): string[] {
 }
 
 export type Item = { id: string; label: string; icon?: string }
-export type BlueprintStep = { id: string; label: string; x: number; y: number }
 
 export function compileBrief(branch: Branch, intake: Intake) {
   const groups = branch.groups.flatMap((group) => {
@@ -53,7 +52,6 @@ export function compileBrief(branch: Branch, intake: Intake) {
     groups,
     industry: intake.industry === "other" ? intake.customIndustry ?? "" : catalog.industries.find(({ id }) => id === intake.industry)?.label || "",
     notes: intake.notes.trim(),
-    roadmap: branch.template.roadmap,
     openQuestions: branch.template.openQuestions,
     parameters: {
       start: intake.parameters.timeline,
@@ -74,15 +72,6 @@ function parameterLabels(items: Item[], ids: string[], noneLabel: string, custom
     if (id === "other" && custom?.trim()) return custom.trim()
     return items.find((item) => item.id === id)?.label || catalog.fallbacks.find((item) => item.id === id)?.label || id
   })
-}
-
-export function initialSteps(branch: Branch): BlueprintStep[] {
-  return branch.template.flow.split(" → ").map((label, index) => ({
-    id: `step-${index + 1}`,
-    label,
-    x: 24 + (index % 3) * 245,
-    y: 40 + Math.floor(index / 3) * 125 + (index % 2) * 25,
-  }))
 }
 
 export function downloadFile(name: string, contents: string, type: string) {

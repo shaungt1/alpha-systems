@@ -5,6 +5,7 @@ import { PDFDocument, PDFName, PDFString, rgb, type PDFFont, type PDFPage } from
 import QRCode from "qrcode"
 import vectors from "./builder-icon-vectors.json"
 import type { Architecture } from "./builder-architecture"
+import { briefSections, deliveryWorkflow } from "./builder-review"
 import { brand, company, contact } from "./site"
 
 const navy = rgb(.05, .11, .17)
@@ -100,12 +101,17 @@ export async function builderPdf(input: PdfInput) {
   doc.setCreationDate(date)
   doc.setModificationDate(date)
   doc.registerFontkit(fontkit)
+  const workflow = deliveryWorkflow(architecture.purpose.id)
+  const schematic = workflow.length
+    ? readFile(path.join(process.cwd(), "public", "builder-schematics", "print", `${architecture.purpose.id}.png`)).then((bytes) => doc.embedPng(bytes))
+    : undefined
   const embedFont = async (file: string) => doc.embedFont(await readFile(path.join(fonts, file)), { subset: true })
-  const [regular, bold, greek, cover] = await Promise.all([
+  const [regular, bold, greek, cover, watermark] = await Promise.all([
     embedFont("noto-sans-latin-400-normal.woff"),
     embedFont("noto-sans-latin-700-normal.woff"),
     embedFont("noto-sans-greek-700-normal.woff"),
     readFile(coverArtwork).then((bytes) => doc.embedPng(bytes)),
+    schematic,
   ])
   let page = doc.addPage([612, 792])
   let y = 0
@@ -118,12 +124,10 @@ export async function builderPdf(input: PdfInput) {
   const wire = (x: number, y: number, toX: number, toY: number) => {
     page.drawLine({ start: { x, y }, end: { x: toX, y: toY }, color: blue, opacity: .6, thickness: .8 })
   }
-  const content = [
-    { id: "overview", title: "Project overview", icon: architecture.purpose.icon, entities: [architecture.purpose, ...architecture.context] },
-    ...architecture.sections.filter((section) => section.entities.length),
-  ]
+  const content = briefSections(architecture)
 
   page.drawRectangle({ x: 0, y: 0, width: 612, height: 792, color: navy })
+  if (watermark) page.drawImage(watermark, { x: 224, y: 548, ...watermark.scaleToFit(354, 122), opacity: .36 })
   page.drawCircle({ x: 72, y: 720, size: 24, color: rgb(.08, .19, .27), borderColor: cyan, borderWidth: .8 })
   page.drawSvgPath("M61 41c-5 9-8 26-19 29-8 2-15-2-15-12 0-12 7-21 16-21 9 0 11 10 13 18l5 16h8 M65 23l6-4v15", { x: 48, y: 744, scale: .5, borderWidth: 4, borderColor: white })
   write("ALPHA SYSTEMS", 108, 721, 14, bold, white)
@@ -164,6 +168,7 @@ export async function builderPdf(input: PdfInput) {
   function next(part: string, title: string) {
     page = doc.addPage([612, 792])
     page.drawRectangle({ x: 0, y: 684, width: 612, height: 108, color: navy })
+    if (watermark) page.drawImage(watermark, { x: 308, y: 692, ...watermark.scaleToFit(280, 92), opacity: .24 })
     write(`ALPHA SYSTEMS  /  ${part}`, left, 753, 10, bold, cyan)
     write(title, left, 711, 26, bold, white)
     y = 651
@@ -187,6 +192,7 @@ export async function builderPdf(input: PdfInput) {
   write("Branches on the right show potential components to assess during discovery.", left, y, 9, regular, muted)
   y -= 29
   for (const [index, section] of content.entries()) {
+    if (!section.entities.length) continue
     const title = `${index + 1}. ${section.title}`
     if (y < 200) next("PART II", visualTitle)
     heading(title, section.icon)
@@ -241,6 +247,9 @@ export async function builderPdf(input: PdfInput) {
     if (y < 155) next("PART III", writtenTitle)
     const title = `${index + 1}. ${section.title}`
     heading(title, section.icon)
+    paragraph(section.lead, left + 29, 10, muted)
+    y -= 9
+    if (!section.entities.length) paragraph("Open for discussion.", left + 29)
     for (const entity of section.entities) {
       const labels = wrap(entity.label, bold, 10.5, width - 31)
       if (y - labels.length * 15 < 95) {
@@ -255,13 +264,40 @@ export async function builderPdf(input: PdfInput) {
     }
     y -= 8
   }
-  if (input.steps.length || input.roadmap.length || input.openQuestions) {
-    if (y < 130) next("PART III", writtenTitle)
+  const contactMinimumY = 153
+  if (workflow.length || input.steps.length || input.roadmap.length || input.openQuestions) {
+    const workflowHeight = workflow.reduce((total, { description, activities }) => total + 26
+      + 14 * (wrap(description, regular, 10, width - 29).length + wrap(activities.join(" · "), regular, 9, width - 29).length), 0)
+    const questionsHeight = input.openQuestions ? 9 + 14 * wrap(input.openQuestions, regular, 10, width).length : 0
+    if (y < workflowHeight + questionsHeight + contactMinimumY + 34) next("PART III", writtenTitle)
     heading("Proposed next steps", "Workflow")
-    if (input.steps.length) { paragraph(`Conceptual workflow: ${input.steps.join(" / ")}`); y -= 9 }
-    input.roadmap.forEach((item, index) => paragraph(`${index + 1}. ${item}`))
+    if (workflow.length) {
+      workflow.forEach(({ title, description, activities }, index) => {
+        if (y < 128) next("PART III", writtenTitle)
+        write(`${index + 1}. ${title}`, left + 29, y, 10.5, bold)
+        y -= 17
+        paragraph(description, left + 29)
+        paragraph(activities.join(" · "), left + 29, 9, muted)
+        y -= 9
+      })
+    } else {
+      if (input.steps.length) { paragraph(`Conceptual workflow: ${input.steps.join(" / ")}`); y -= 9 }
+      input.roadmap.forEach((item, index) => paragraph(`${index + 1}. ${item}`))
+    }
     if (input.openQuestions) { y -= 9; paragraph(input.openQuestions) }
   }
+  if (y < contactMinimumY) next("PART III", writtenTitle)
+  y -= 14
+  heading("Connect with Alpha Systems", "CalendarDays")
+  paragraph("Book a consultation to review your blueprint, confirm the scope, and decide what to tackle first.", left + 29)
+  paragraph(`Text or call ${company.phone} · ${contact.briefings}`, left + 29)
+  const linkText = "Choose a consultation time"
+  write(linkText, left + 29, y - 7, 10, bold, blue)
+  const contactLink = doc.context.register(doc.context.obj({
+    Type: "Annot", Subtype: "Link", Rect: [left + 29, y - 10, left + 29 + bold.widthOfTextAtSize(linkText, 10), y + 5], Border: [0, 0, 0],
+    A: { S: "URI", URI: PDFString.of(contact.booking) },
+  }))
+  page.node.set(PDFName.of("Annots"), doc.context.obj([contactLink]))
 
   const pages = doc.getPages()
   pages.slice(1).forEach((sheet, index) => {

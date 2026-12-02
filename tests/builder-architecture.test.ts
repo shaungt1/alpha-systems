@@ -5,8 +5,30 @@ import { definitions } from "@/lib/builder-definitions"
 import vectors from "@/lib/builder-icon-vectors.json"
 import { discovery, newIntake, toggleChoice } from "@/lib/project-builder"
 import { readBuilderIntake } from "@/lib/server/builder-intake"
+import { briefSections, deliveryWorkflow } from "@/lib/builder-review"
 
 describe("Builder architecture", () => {
+  it("provides purpose-specific delivery phases and explains every brief section", () => {
+    const titles = new Set<string>()
+    for (const branch of discovery.branches) {
+      const workflow = deliveryWorkflow(branch.id)
+      expect(workflow).toHaveLength(4)
+      titles.add(workflow.map(({ title }) => title).join("|"))
+      for (const phase of workflow) {
+        expect(phase.activities).toHaveLength(2)
+        expect(phase.description.length).toBeGreaterThan(40)
+        expect(vectors).toHaveProperty(phase.icon)
+      }
+      for (const { lead } of briefSections(composeArchitecture(branch, newIntake(branch.id)))) {
+        expect(lead).not.toContain("These selections help us define")
+      }
+      for (const { options, id } of branch.groups) {
+        for (const item of options) expect(describeChoice(item, id).components.length, item.id).toBeGreaterThanOrEqual(2)
+      }
+    }
+    expect(titles.size).toBe(9)
+  })
+
   it("defines every technical choice across all nine purposes and provides vector icons", () => {
     for (const branch of discovery.branches) {
       const svg = readFileSync(new URL(`../public/builder-schematics/${branch.id}.svg`, import.meta.url), "utf8")

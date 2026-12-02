@@ -15,8 +15,8 @@ export function GoogleButton({ href, onBeforeNavigate, label = "Continue with Go
   </a>
 }
 
-export function BlueprintCapture({ payload, autoOpen, signInFailed, onBeforeGoogle, onExportReady }: {
-  payload: () => { steps: string[]; intake: Intake }
+export function BlueprintCapture({ intake, autoOpen, signInFailed, onBeforeGoogle, onExportReady }: {
+  intake: Intake
   autoOpen?: boolean
   signInFailed?: boolean
   onBeforeGoogle: () => boolean
@@ -28,10 +28,18 @@ export function BlueprintCapture({ payload, autoOpen, signInFailed, onBeforeGoog
   const [error, setError] = useState(signInFailed ? "Google sign-in did not finish. Try again or use your name and email." : "")
   const [done, setDone] = useState<{ reference: string; emailed: boolean; pdf: string }>()
   const id = useRef("")
+  const emailField = useRef<HTMLInputElement>(null)
+  const emailEdited = useRef(false)
 
   useEffect(() => {
     if (!open) return
-    fetch("/api/auth/session", { cache: "no-store" }).then((r) => r.json()).then((r) => setUser(r.user)).catch(() => {})
+    const request = new AbortController()
+    fetch("/api/auth/session", { cache: "no-store", signal: request.signal }).then((r) => r.json()).then(({ user }: { user: User }) => {
+      if (request.signal.aborted) return
+      setUser(user)
+      if (user && emailField.current && !emailField.current.value && !emailEdited.current) emailField.current.value = user.email
+    }).catch(() => {})
+    return () => request.abort()
   }, [open])
 
   function download(pdf: string, reference: string) {
@@ -47,10 +55,9 @@ export function BlueprintCapture({ payload, autoOpen, signInFailed, onBeforeGoog
     id.current ||= crypto.randomUUID()
     setBusy(true); setError("")
     try {
-      const { steps, intake } = payload()
       const response = await fetch("/api/builder", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: id.current, name: form.name, email: form.email, company: form.company, phone: form.phone, optIn: form.optIn === "on", steps, intake }),
+        body: JSON.stringify({ id: id.current, name: form.name, deliveryEmail: form.deliveryEmail, company: form.company, phone: form.phone, optIn: form.optIn === "on", intake }),
       })
       const body = await response.json().catch(() => ({}))
       if (!response.ok || !body.accepted) { setError(body.error || "We couldn’t create your blueprint. Please try again."); return }
@@ -63,7 +70,7 @@ export function BlueprintCapture({ payload, autoOpen, signInFailed, onBeforeGoog
 
   return <>
     <button type="button" className="action primary" onClick={() => setOpen(true)}><FileDown size={17} /> Download my blueprint (PDF)</button>
-    <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) { setError(""); id.current = "" } }}>
+    <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) { setError(""); id.current = ""; emailEdited.current = false } }}>
       <DialogContent className="alpha-dialog blueprint-capture-dialog sm:max-w-lg">
         {done ? <div style={{ display: "grid", gap: ".9rem" }} role="status">
           <DialogHeader><DialogTitle><Check size={20} style={{ display: "inline", verticalAlign: "-4px" }} /> Your blueprint is ready</DialogTitle>
@@ -83,11 +90,11 @@ export function BlueprintCapture({ payload, autoOpen, signInFailed, onBeforeGoog
           </>}
           <fieldset disabled={busy} className="capture-fields">
             <label>Full name<input name="name" required maxLength={120} autoComplete="name" defaultValue={user?.name ?? ""} key={`n-${user?.email}`} /></label>
-            <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" defaultValue={user?.email ?? ""} key={`e-${user?.email}`} readOnly={Boolean(user)} /></label>
+            <label>Delivery email<input ref={emailField} name="deliveryEmail" type="email" required maxLength={254} autoComplete="email" defaultValue={user?.email ?? ""} onChange={() => { emailEdited.current = true }} /></label>
             <label>Company <span className="optional-mark">Optional</span><input name="company" maxLength={150} autoComplete="organization" /></label>
             <label>Phone <span className="optional-mark">Optional</span><input name="phone" type="tel" maxLength={36} autoComplete="tel" /></label>
             {!user && <p className="form-hint">We’ll create your free Alpha Systems client account and email your blueprint to you.</p>}
-            <label className="native-check"><input type="checkbox" name="optIn" /> <span>Send me project tips and Alpha Systems updates (unsubscribe anytime)</span></label>
+            <label className="native-check"><input type="checkbox" name="optIn" /> <span>Send project tips and Alpha Systems updates to {user ? "my account email" : "my email"} (unsubscribe anytime)</span></label>
           </fieldset>
           {error && <p className="field-error" role="alert">{error}</p>}
           <div className="actions"><button className="action primary" disabled={busy}>{busy ? "Preparing your PDF…" : "Email & download my blueprint"}</button></div>

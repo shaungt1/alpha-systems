@@ -2,7 +2,7 @@ import { expect, it } from "vitest"
 import { builderPdf } from "@/lib/builder-pdf"
 import { composeArchitecture } from "@/lib/builder-architecture"
 import { discovery, newIntake } from "@/lib/project-builder"
-import { PDFDocument } from "pdf-lib"
+import { PDFDict, PDFDocument, PDFName } from "pdf-lib"
 
 it("renders a complete blueprint export fixture", async () => {
   const branch = discovery.branches.find(({ id }) => id === "new-product")!
@@ -18,7 +18,8 @@ it("renders a complete blueprint export fixture", async () => {
   expect(document.getTitle()).toBe("α1 Project Blueprint")
   expect(document.getPageCount()).toBeGreaterThanOrEqual(3)
   expect(document.getPage(0).node.Annots()?.size()).toBe(1)
-  expect(document.getPage(0).node.Resources()?.toString()).toContain("/XObject")
+  expect(document.getPage(0).node.Resources()?.lookup(PDFName.of("XObject"), PDFDict).keys()).toHaveLength(2)
+  expect(document.getPages().at(-1)?.node.Annots()?.size()).toBe(1)
 })
 
 it("renders every catalog icon without PDF path errors", async () => {

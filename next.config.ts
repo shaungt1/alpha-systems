@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
       fonts,
       "./node_modules/@fontsource/noto-sans/files/noto-sans-greek-700-normal.woff",
       "./public/logo-deisgns/alpha_systems_dark_star_orbit.png",
+      "./public/builder-schematics/print/*.png",
     ],
   },
   async redirects() {

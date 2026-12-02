@@ -1,0 +1,56 @@
+{
+  "ai-integration": [
+    {"title":"Map the existing system","icon":"Search","description":"Identify who uses the system, where AI would help, and which data and permissions are available.","activities":["User journeys","Data and access inventory"]},
+    {"title":"Design the integration","icon":"Plug","description":"Decide where AI will run, how the application will request it, and when a person should step in.","activities":["Service interfaces","Fallback and review"]},
+    {"title":"Build a pilot","icon":"BrainCircuit","description":"Connect the AI capability to the application and test it with representative examples.","activities":["Application changes","Model evaluation"]},
+    {"title":"Release and monitor","icon":"Activity","description":"Roll out to a limited group, monitor quality and cost, and use the results to decide whether to expand.","activities":["Production rollout","Quality and cost monitoring"]}
+  ],
+  "new-product": [
+    {"title":"Define the first release","icon":"ClipboardList","description":"Agree on who the product serves, the essential user journeys, and how to measure a useful first release.","activities":["User needs","Release scope"]},
+    {"title":"Design the product","icon":"PencilRuler","description":"Prototype the interface and decide how the application, data storage, and hosting will fit together.","activities":["Interface prototype","System design"]},
+    {"title":"Build and verify","icon":"Code2","description":"Build the core features, connect services, and test the full user journey with early users.","activities":["Application and data","Acceptance testing"]},
+    {"title":"Launch and support","icon":"Cloud","description":"Deploy the first release, set up monitoring and recovery, and hand over operating instructions.","activities":["Production launch","Support handoff"]}
+  ],
+  "modernize": [
+    {"title":"Assess the current system","icon":"Search","description":"Review how the system works today, what is failing, and which workflows or data must be preserved.","activities":["System inventory","Performance baseline"]},
+    {"title":"Plan the changes","icon":"Layers","description":"Identify what to repair or replace and plan migrations in stages that the team can verify and reverse.","activities":["Target design","Migration and rollback"]},
+    {"title":"Upgrade and test","icon":"Code2","description":"Implement the changes and verify compatibility, migrated data, and the workflows users depend on.","activities":["Incremental upgrades","Regression testing"]},
+    {"title":"Switch over safely","icon":"Activity","description":"Roll out the upgrade in stages and compare production performance with the original baseline.","activities":["Staged cutover","Production verification"]}
+  ],
+  "automation": [
+    {"title":"Map the current process","icon":"Workflow","description":"Identify triggers, handoffs, repeat work, and the exceptions people handle today.","activities":["Process map","Time and error baseline"]},
+    {"title":"Design the automation","icon":"GitBranch","description":"Set the rules for routing, approvals, retries, and human intervention.","activities":["Decision rules","Exception handling"]},
+    {"title":"Connect and test systems","icon":"Plug","description":"Build the automation, connect its systems, and exercise both routine and failure scenarios.","activities":["System connectors","End-to-end testing"]},
+    {"title":"Pilot and measure","icon":"Activity","description":"Run alongside the current process, measure savings and errors, then roll out with monitoring.","activities":["Limited rollout","Operational alerts"]}
+  ],
+  "intelligence": [
+    {"title":"Agree on decisions and metrics","icon":"ListChecks","description":"Define the business decisions the work should support and agree on how to calculate each metric.","activities":["Decision mapping","Metric definitions"]},
+    {"title":"Prepare the data","icon":"Database","description":"Connect approved sources, reconcile records, and set data quality and refresh checks.","activities":["Data pipelines","Quality checks"]},
+    {"title":"Build reports and models","icon":"LayoutDashboard","description":"Create dashboards, reports, or models that answer the agreed questions. Reconcile results with source records.","activities":["Analytics delivery","Reconciliation"]},
+    {"title":"Publish and maintain","icon":"Activity","description":"Release the views to the right people and track whether the data is current and the reports are used.","activities":["Access and handoff","Freshness monitoring"]}
+  ],
+  "hardware": [
+    {"title":"Define operating requirements","icon":"ClipboardList","description":"Set measurable targets for the device, including its environment, power, communications, and interfaces.","activities":["Operating conditions","Acceptance criteria"]},
+    {"title":"Design the prototype","icon":"CircuitBoard","description":"Select components and plan the electronics, firmware, enclosure, and any connected services.","activities":["Component selection","Electronics and firmware design"]},
+    {"title":"Assemble and validate","icon":"Cpu","description":"Bring up the prototype on the bench and test its behavior under representative conditions.","activities":["Bench bring-up","Power and reliability tests"]},
+    {"title":"Run a field pilot","icon":"RadioTower","description":"Test the prototype in its intended environment and document what needs to change before a wider release.","activities":["Field observations","Production readiness"]}
+  ],
+  "research": [
+    {"title":"Set the question and scope","icon":"Search","description":"Define what the research or audit needs to establish and agree on the evidence and evaluation criteria.","activities":["Research questions","Assessment criteria"]},
+    {"title":"Gather evidence","icon":"Files","description":"Collect the approved records, observations, or test results needed to answer the questions.","activities":["Evidence collection","Source documentation"]},
+    {"title":"Analyze and verify","icon":"Microscope","description":"Apply the agreed method, test competing explanations, and document limits or gaps in the evidence.","activities":["Analysis and testing","Quality review"]},
+    {"title":"Deliver the findings","icon":"FileChartColumn","description":"Share the findings, their implications, and a prioritized set of actions or follow-up questions.","activities":["Written findings","Stakeholder readout"]}
+  ],
+  "consulting": [
+    {"title":"Align on the engagement","icon":"Handshake","description":"Agree on the decisions, blockers, or delivery responsibilities where the team needs support.","activities":["Stakeholder alignment","Scope and ownership"]},
+    {"title":"Review the situation","icon":"Search","description":"Review the existing work, constraints, and risks to identify where engineering support will help most.","activities":["Technical review","Priority decisions"]},
+    {"title":"Work with the team","icon":"PencilRuler","description":"Evaluate tradeoffs, document recommendations, and work alongside the team on the agreed priorities.","activities":["Design and decision records","Engineering support"]},
+    {"title":"Hand off and follow up","icon":"ClipboardCheck","description":"Confirm what was delivered, document remaining work, and agree on how the team will check progress.","activities":["Handoff and ownership","Follow-up review"]}
+  ],
+  "opportunities": [
+    {"title":"Map the business areas","icon":"Building2","description":"Talk with the people doing the work and identify friction, repeated decisions, and the outcomes they want.","activities":["Workflow interviews","Success measures"]},
+    {"title":"Identify candidate use cases","icon":"Lightbulb","description":"Connect the problems to plausible AI applications and check what data, access, and oversight each would need.","activities":["Use case shortlist","Data and risk screening"]},
+    {"title":"Assess value and feasibility","icon":"ChartNoAxesCombined","description":"Compare candidates by expected impact, delivery effort, and the evidence needed to justify investment.","activities":["Prioritization","Feasibility assessment"]},
+    {"title":"Plan a focused pilot","icon":"FlaskConical","description":"Recommend a pilot with a measurable target and agree how the results will inform whether to build it out.","activities":["Pilot scope","Go or no-go criteria"]}
+  ]
+}

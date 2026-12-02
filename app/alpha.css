@@ -214,7 +214,7 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .builder-main select { appearance: none; padding-right: 2.1rem; background-image: linear-gradient(45deg, transparent 50%, #88b8d1 50%), linear-gradient(135deg, #88b8d1 50%, transparent 50%); background-position: calc(100% - 16px) 53%, calc(100% - 11px) 53%; background-size: 5px 5px; background-repeat: no-repeat; }
 .builder-surface { min-height: 80vh; background: radial-gradient(ellipse at 80% 0, #0b2c475e, transparent 60%); }
 .builder-main { padding-block: clamp(2rem, 6vw, 4.5rem) 4rem; }
-.builder-top, .workspace-toolbar, .canvas-caption, .spread { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+.builder-top, .workspace-toolbar, .spread { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
 .builder-top .eyebrow { margin: 0; }
 .builder-top .quiet-button { display: inline-flex; align-items: center; gap: .4rem; }
 .builder-main h1 { margin-top: 1.5rem; }
@@ -253,18 +253,7 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .choice-list button:hover, .choice-list button[aria-pressed="true"] { color: #def8ff; border-color: #64bfce; background: #13333f; }
 .fallback-choices { width: 100%; padding-top: .8rem; border-top: 1px solid #253448; }
 .workspace { overflow: hidden; }
-.workspace-toolbar, .canvas-caption, .workspace-pane { padding: clamp(.85rem, 2.5vw, 1.45rem); }
-.canvas, .canvas-loading { width: 100%; height: clamp(330px, 50vw, 490px); background: #070d15; }
-.canvas-loading { display: grid; place-items: center; }
-.canvas .blueprint-node { color: #f1f8ff; background: #122b3d; border: 1px solid #477995; border-radius: 10px; padding: .9rem .55rem; }
-.canvas .react-flow__edge-path { stroke: #65c1ed; }
-.canvas-caption { color: var(--body); font-size: .88rem; }
-.workflow-list { display: grid; gap: .65rem; list-style: none; padding: 0; }
-.workflow-list li, .add-step { display: flex; align-items: center; gap: .45rem; }
-.add-step { margin-top: 1rem; }
-.add-step button { flex: none; }
-.roadmap { list-style: decimal; padding-inline-start: 2rem; }
-.roadmap li { padding: .4rem; }
+.workspace-toolbar, .workspace-pane { padding: clamp(.85rem, 2.5vw, 1.45rem); }
 .workspace-pane pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .8rem; line-height: 1.65; color: var(--body); font: inherit; }
 .builder-panel .field-error { color: #fca5a5; }
 .contact-qr svg { display: block; max-width: 100%; margin-top: .7rem; }
@@ -303,7 +292,6 @@ button:disabled { cursor: not-allowed; opacity: .45; }
   .footer-base { flex-direction: column; }
   .field-row, .purpose-grid { grid-template-columns: 1fr; }
   .stepper :is(span,button) { font-size: .76rem; }
-  .workflow-list li { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
