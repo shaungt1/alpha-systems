@@ -16,12 +16,27 @@ export const company = {
   meetingUrl: process.env.NEXT_PUBLIC_MEETING_URL || "https://meet.jit.si/AlphaSystems-Briefing-Room",
 }
 
+const defaultBookingUrl = "https://calendar.app.google/GsJwYi4ek4fZET5x6"
+
+function bookingUrl(value: string | undefined) {
+  const configured = value?.trim()
+  if (configured) {
+    try {
+      const { protocol } = new URL(configured)
+      if (protocol === "https:" || protocol === "http:") return configured
+    } catch {
+      // Use the booking calendar when the configured value is not a URL.
+    }
+  }
+  return defaultBookingUrl
+}
+
 export const contact = {
   general: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@alphasystems.io",
   briefings: process.env.NEXT_PUBLIC_BRIEFINGS_EMAIL || "briefings@alphasystems.io",
   careers: process.env.NEXT_PUBLIC_CAREERS_EMAIL || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@alphasystems.io",
   nda: process.env.NEXT_PUBLIC_NDA_EMAIL || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@alphasystems.io",
-  booking: process.env.NEXT_PUBLIC_BOOKING_URL || "https://calendar.app.google/GsJwYi4ek4fZET5x6",
+  booking: bookingUrl(process.env.NEXT_PUBLIC_BOOKING_URL),
 }
 
 export const navigation = [
