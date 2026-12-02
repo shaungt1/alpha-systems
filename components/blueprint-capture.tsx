@@ -47,7 +47,7 @@ export function BlueprintCapture({ payload, autoOpen, onBeforeGoogle }: {
       const { brief, steps, diagram } = payload()
       const response = await fetch("/api/builder", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: id.current, name: form.name, email: form.email, company: form.company, phone: form.phone, optIn: form.optIn === "on", createAccount: form.createAccount === "on", brief, steps, diagram }),
+        body: JSON.stringify({ id: id.current, name: form.name, email: form.email, company: form.company, phone: form.phone, optIn: form.optIn === "on", createAccount: true, brief, steps, diagram }),
       })
       const body = await response.json().catch(() => ({}))
       if (!response.ok || !body.accepted) { setError(body.error || "We couldn’t create your blueprint. Please try again."); return }
@@ -69,20 +69,20 @@ export function BlueprintCapture({ payload, autoOpen, onBeforeGoogle }: {
           <DialogHeader><DialogTitle>Get your project blueprint</DialogTitle>
             <DialogDescription>Tell us where to send it. We’ll email you the PDF and save your blueprint so we can walk through it with you.</DialogDescription></DialogHeader>
           {user ? <p className="form-hint">Signed in as <strong>{user.name}</strong> ({user.email}).</p> : <>
-            <GoogleButton href="/api/auth/google?next=%2Fproject-builder%3Fresume%3Dexport" onBeforeNavigate={onBeforeGoogle} />
-            <div className="or-divider">or use your name and email</div>
+            <GoogleButton href="/api/auth/google?next=%2Fproject-builder%3Fresume%3Dexport" onBeforeNavigate={onBeforeGoogle} label="Sign up with Google" />
+            <div className="or-divider">or sign up with your name and email</div>
           </>}
-          <fieldset disabled={busy} style={{ border: 0, padding: 0, display: "grid", gap: ".7rem" }}>
-            <div className="field-row"><label>Full name<input name="name" required maxLength={120} autoComplete="name" defaultValue={user?.name ?? ""} key={`n-${user?.email}`} /></label>
-              <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" defaultValue={user?.email ?? ""} key={`e-${user?.email}`} readOnly={Boolean(user)} /></label></div>
-            <div className="field-row"><label>Company <span className="optional-mark">Optional</span><input name="company" maxLength={150} autoComplete="organization" /></label>
-              <label>Phone <span className="optional-mark">Optional</span><input name="phone" type="tel" maxLength={36} autoComplete="tel" /></label></div>
-            {!user && <label className="native-check"><input type="checkbox" name="createAccount" defaultChecked /> <span>Create my free Alpha Systems client account to save this blueprint</span></label>}
+          <fieldset disabled={busy} className="capture-fields">
+            <label>Full name<input name="name" required maxLength={120} autoComplete="name" defaultValue={user?.name ?? ""} key={`n-${user?.email}`} /></label>
+            <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" defaultValue={user?.email ?? ""} key={`e-${user?.email}`} readOnly={Boolean(user)} /></label>
+            <label>Company <span className="optional-mark">Optional</span><input name="company" maxLength={150} autoComplete="organization" /></label>
+            <label>Phone <span className="optional-mark">Optional</span><input name="phone" type="tel" maxLength={36} autoComplete="tel" /></label>
+            {!user && <p className="form-hint">We’ll create your free Alpha Systems client account and email your blueprint to you.</p>}
             <label className="native-check"><input type="checkbox" name="optIn" defaultChecked /> <span>Send me project tips and Alpha Systems updates (unsubscribe anytime)</span></label>
           </fieldset>
           {error && <p className="field-error" role="alert">{error}</p>}
           <div className="actions"><button className="action primary" disabled={busy}>{busy ? "Preparing your PDF…" : "Email & download my blueprint"}</button></div>
-          <p className="fine-print">By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy</Link> notice, including creating a user account and receiving emails about your project. Alpha Systems — Pritchard Company, LLC.</p>
+          <p className="fine-print">By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy</Link> notice, including creating a user account and receiving emails about your project. Marketing updates are optional. Alpha Systems — Pritchard Company, LLC.</p>
         </form>}
       </DialogContent>
     </Dialog>

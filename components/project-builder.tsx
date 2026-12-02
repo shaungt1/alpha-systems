@@ -5,14 +5,14 @@ import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { Boxes, BrainCircuit, ChartNoAxesCombined, Check, CircleHelp, Cpu, FileDown, Handshake, Layers, Lightbulb, Microscope, Network, ShieldCheck, Workflow } from "lucide-react"
+import { Boxes, BrainCircuit, CalendarDays, ChartNoAxesCombined, Check, CircleHelp, Cpu, FileDown, Handshake, Layers, Lightbulb, Mail, MessageSquare, Microscope, Network, Phone, ShieldCheck, Workflow } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { mailDraft } from "@/components/inquiry-form"
 import { NdaRequest } from "@/components/nda-request"
 import { BlueprintCapture } from "@/components/blueprint-capture"
-import { brand, contact } from "@/lib/site"
+import { company, contact } from "@/lib/site"
 import { compileBrief, discovery, downloadFile, draftKey, initialSteps, newIntake, toggleChoice, type BlueprintStep, type Intake, type Item, type Parameters } from "@/lib/project-builder"
 
 const Canvas = dynamic(() => import("./blueprint-canvas").then((module) => module.BlueprintCanvas), { ssr: false, loading: () => <div className="canvas-loading">Loading diagram…</div> })
@@ -28,7 +28,7 @@ const headings = [
 ]
 const viewLabels = ["Diagram", "Workflow", "Roadmap", "Project brief"] as const
 type View = (typeof viewLabels)[number]
-const contactUrl = new URL("/contact", brand.url).toString()
+const bookingUrl = contact.booking
 
 export function ProjectBuilderEntry() {
   const search = useSearchParams()
@@ -203,7 +203,7 @@ function ProjectBuilder({ suggested, resumeExport }: { suggested: string; resume
               <div className="card-grid trio builder-benefits">
                 <div className="glass content-card"><Lightbulb /><h3>Define your idea</h3><p>Start with one goal and explore relevant capabilities.</p></div>
                 <div className="glass content-card"><Network /><h3>Explore a solution</h3><p>See a conceptual workflow you can refine.</p></div>
-                <div className="glass content-card"><FileDown /><h3>Take your plan</h3><p>Download the blueprint whenever you’re ready.</p></div>
+                <div className="glass content-card"><FileDown /><h3>Take your plan</h3><p>Sign up to receive your blueprint by email and download your copy.</p></div>
               </div>
               <div className="glass privacy-note"><ShieldCheck size={22} /><div><strong>You control what you share.</strong><p>Keep confidential material, credentials, and sensitive personal data out of this experience. <NdaRequest source="Project Builder" className="text-link">Request an NDA</NdaRequest> before sharing protected information.</p></div></div>
               <div className="actions builder-actions"><button className="action primary" onClick={() => go(1)}>Start building my project</button><button className="action outline" onClick={resumeDraft}>Resume saved draft</button><button className="quiet-button" onClick={clearDraft}>Clear saved draft</button></div>
@@ -274,9 +274,15 @@ function ProjectBuilder({ suggested, resumeExport }: { suggested: string; resume
                   <div className="actions"><BlueprintCapture autoOpen={autoCapture} onBeforeGoogle={rememberForGoogle} payload={() => ({ brief, steps: steps.map((step) => step.label), diagram })} /><button className="action outline" onClick={() => downloadFile("alpha-project-brief.txt", summaryText(), "text/plain;charset=utf-8")}>Text brief</button><button className="quiet-button" onClick={() => downloadFile("alpha-project-blueprint.json", JSON.stringify({ version: 1, ...brief, steps }, null, 2), "application/json")}>Export JSON</button></div>
                 </Panel>
                 <Panel title="Talk through the plan">
-                  <p>Start a consultation request. Attach your brief if you choose to share it.</p>
-                  <div className="actions"><a className="action primary" href={mailDraft(contact.briefings, "α1 Project Builder consultation", `Hi Alpha Systems,\n\nI’d like to discuss a project in this area: ${brief.purpose}.\n`)}>Open email draft</a><Link className="action outline" href="/contact">Contact options</Link></div>
-                  <details className="contact-qr"><summary>Open contact on your phone</summary><QRCodeSVG value={contactUrl} marginSize={4} size={154} ref={qr} title="Alpha Systems public contact link" /><div className="actions"><a className="text-link" href={contactUrl}>{contactUrl}</a><button className="quiet-button" onClick={() => { if (qr.current) downloadFile("alpha-systems-contact.svg", new XMLSerializer().serializeToString(qr.current), "image/svg+xml") }}>Download QR</button></div></details>
+                  <p>Booking a time is the fastest way to review your blueprint with us. If you prefer, text, call, or email instead.</p>
+                  <a className="action primary" href={bookingUrl} target="_blank" rel="noreferrer"><CalendarDays size={17} /> Choose a time</a>
+                  <div className="contact-methods" aria-label="Other contact options">
+                    <a className="action outline" href={company.textHref}><MessageSquare size={17} /> Text us</a>
+                    <a className="action outline" href={company.phoneHref}><Phone size={17} /> Call {company.phone}</a>
+                    <a className="action outline" href={mailDraft(contact.briefings, "α1 Project Builder consultation", `Hi Alpha Systems,\n\nI’d like to discuss a project in this area: ${brief.purpose}.\n`)}><Mail size={17} /> Email us</a>
+                    <Link className="quiet-button" href="/contact">View all contact options</Link>
+                  </div>
+                  <details className="contact-qr"><summary>Scan to schedule on your phone</summary><QRCodeSVG value={bookingUrl} marginSize={4} size={154} ref={qr} title="Schedule an Alpha Systems project consultation" /><div className="actions"><a className="text-link" href={bookingUrl} target="_blank" rel="noreferrer">Open scheduling calendar</a><button className="quiet-button" onClick={() => { if (qr.current) downloadFile("alpha-systems-schedule.svg", new XMLSerializer().serializeToString(qr.current), "image/svg+xml") }}>Download QR</button></div></details>
                 </Panel>
               </div>
               <div className="builder-actions spread"><button className="action outline" onClick={() => go(4)}>Back to blueprint</button><button className="quiet-button" onClick={saveDraft}>Save selections on this device</button></div>

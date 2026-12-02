@@ -11,6 +11,7 @@ export const company = {
   legal: "Pritchard Company, LLC",
   phone: "(941) 529-6467",
   phoneHref: "tel:+19415296467",
+  textHref: "sms:+19415296467",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://alphasystems.io",
   meetingUrl: process.env.NEXT_PUBLIC_MEETING_URL || "https://meet.jit.si/AlphaSystems-Briefing-Room",
 }
@@ -20,7 +21,7 @@ export const contact = {
   briefings: process.env.NEXT_PUBLIC_BRIEFINGS_EMAIL || "briefings@alphasystems.io",
   careers: process.env.NEXT_PUBLIC_CAREERS_EMAIL || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@alphasystems.io",
   nda: process.env.NEXT_PUBLIC_NDA_EMAIL || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@alphasystems.io",
-  booking: process.env.NEXT_PUBLIC_BOOKING_URL || "",
+  booking: process.env.NEXT_PUBLIC_BOOKING_URL || "https://calendar.app.google/GsJwYi4ek4fZET5x6",
 }
 
 export const navigation = [

@@ -5,6 +5,7 @@ import { renderEmail, shortRef, type Row } from "@/lib/server/email-layout"
 import { inbox, mailConfigured, sendEmail } from "@/lib/server/mail"
 import { saveRecord } from "@/lib/server/records"
 import { readSession, setSession } from "@/lib/server/session"
+import { company as companyInfo, contact } from "@/lib/site"
 
 export const maxDuration = 60
 
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
   const company = text(body.company, 150)
   const phone = text(body.phone, 36)
   const optIn = body.optIn === true
-  const createAccount = body.createAccount === true
+  const createAccount = true
   if (!isRequestId(id) || !name || !isEmail(email)) return json({ error: "Enter your name and a valid email address." }, 422)
 
   const brief = (body.brief && typeof body.brief === "object" ? body.brief : {}) as Record<string, unknown>
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest) {
       { label: "Special requirements", text: requirements.join(", ") },
       { label: "Notes", text: notes },
       { label: "Open questions for discovery", text: openQuestions },
-      { label: "About this blueprint", text: "This is a preliminary, conceptual plan created with the Alpha Systems α1 Project Builder. It is not a quote or a commitment. Book a call to turn it into an engineering plan: (941) 529-6467 · alphasystems.io/contact" },
+      { label: "About this blueprint", text: `This is a preliminary, conceptual plan created with the Alpha Systems α1 Project Builder. It is not a quote or a commitment. Choose a time to turn it into an engineering plan: ${contact.booking} · ${companyInfo.phone}` },
     ], figure)
   } catch (error) {
     console.error("[builder] pdf failed", error)
@@ -96,9 +97,9 @@ export async function POST(request: NextRequest) {
     sections: [
       { heading: "Your plan at a glance", rows: [["Direction", purpose], ["Industry", industry], ["Workflow", steps.join(" → ")], ["Investment", investment], ["Reference", ref]] },
       { heading: "Proposed roadmap", list: roadmap },
-      { heading: "What happens next", paragraphs: ["A member of our engineering team may reach out to walk through your blueprint with you. Want to talk now? Reply to this email or call (941) 529-6467."] },
+      { heading: "What happens next", paragraphs: [`Choose a time on our calendar to walk through your blueprint. You can also reply to this email, text, or call ${companyInfo.phone}.`] },
     ],
-    button: { label: "Book a conversation", href: `${process.env.NEXT_PUBLIC_SITE_URL || "https://alphasystems.io"}/contact` },
+    button: { label: "Choose a time", href: contact.booking },
     note: optIn ? "You joined the Alpha Systems mailing list. You can unsubscribe at any time by replying “unsubscribe”." : undefined,
   })
   const delivered = await sendEmail({ to: email, replyTo: inbox.builder(), subject: `Your Alpha Systems project roadmap (Ref ${ref})`, attachments: [{ filename, content: pdf }], ...clientCopy }, `builder/${id}/client`)
@@ -118,7 +119,7 @@ export async function POST(request: NextRequest) {
   await sendEmail({ to: inbox.builder(), replyTo: email, subject: `🧭🔥 NEW PROJECT BLUEPRINT — ${name}${company ? ` · ${company}` : ""} — FOLLOW UP! (Ref ${ref})`, attachments: [{ filename, content: pdf }], ...lead }, `builder/${id}/lead`)
 
   const response = json({ accepted: true, reference: ref, emailed: delivered.ok, pdf })
-  if (createAccount && !session) {
+  if (!session) {
     const user = setSession(response, { email, name, provider: "email" }, request.nextUrl.protocol === "https:")
     await saveRecord({ type: "account", reference: ref, label: email, record: { Email: email, Name: name, Company: company, Provider: "Name & email", Role: user.role, "Signed up from": "Project Builder" } })
   }
