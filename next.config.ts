@@ -9,7 +9,11 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/careers/submit": [fonts],
     "/api/nda": [fonts],
-    "/api/builder": [fonts, "./node_modules/@fontsource/noto-sans/files/noto-sans-greek-700-normal.woff"],
+    "/api/builder": [
+      fonts,
+      "./node_modules/@fontsource/noto-sans/files/noto-sans-greek-700-normal.woff",
+      "./public/logo-deisgns/alpha_systems_dark_star_orbit.png",
+    ],
   },
   async redirects() {
     return [

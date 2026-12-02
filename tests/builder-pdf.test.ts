@@ -18,9 +18,10 @@ it("renders a complete blueprint export fixture", async () => {
   expect(document.getTitle()).toBe("α1 Project Blueprint")
   expect(document.getPageCount()).toBeGreaterThanOrEqual(3)
   expect(document.getPage(0).node.Annots()?.size()).toBe(1)
+  expect(document.getPage(0).node.Resources()?.toString()).toContain("/XObject")
 })
 
-it("renders every catalog icon and purpose schematic without PDF path errors", async () => {
+it("renders every catalog icon without PDF path errors", async () => {
   for (const branch of discovery.branches) {
     const intake = newIntake(branch.id)
     for (const group of branch.groups) intake.choices[group.id] = group.options.map(({ id }) => id)

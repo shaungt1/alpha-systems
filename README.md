@@ -7,7 +7,11 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open http://localhost:3001. Run `npm.cmd run lint`, `npm.cmd run typecheck`, and `npm.cmd run build` before release. Contact and careers now require a Next.js Node server. The legacy static Sites preview uses the previous build.
+Open http://localhost:4311/project-builder for the local builder. Production uses `npm run build` and `npm start` (or the host's Next.js integration). The development port does not set the production listener or URL.
+
+For local Google sign-in, register `http://localhost:4311/api/auth/callback/google` with the development OAuth client. If `AUTH_URL` is set in your local environment, point it to the same local origin as the registered callback.
+
+Run `npm.cmd run lint`, `npm.cmd run typecheck`, and `npm.cmd run build` before release. Contact and careers require a Next.js Node server. The legacy static Sites preview uses the previous build.
 
 ## Brand and assets
 

@@ -120,6 +120,7 @@ export function ArchitectureCanvas({ architecture, paused, followChanges = false
     </label>}
     <div className="architecture-canvas" aria-label="Interactive project architecture">
       <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes}
+        proOptions={{ hideAttribution: true }}
         onNodeClick={(_, node) => setInspected(node.id)} onPaneClick={() => setInspected("")}
         onSelectionChange={({ nodes }) => setInspected(nodes.find((node) => node.type === "entity")?.id ?? "")}
         nodesDraggable={false} nodesConnectable={false} deleteKeyCode={null} minZoom={0.08} maxZoom={2} zoomOnScroll={false} forceColorMode="dark"

@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest"
+import { readFileSync } from "node:fs"
 import { composeArchitecture, describeChoice, planningError } from "@/lib/builder-architecture"
 import { definitions } from "@/lib/builder-definitions"
 import vectors from "@/lib/builder-icon-vectors.json"
-import { schematics } from "@/lib/builder-schematics"
 import { discovery, newIntake, toggleChoice } from "@/lib/project-builder"
 import { readBuilderIntake } from "@/lib/server/builder-intake"
 
 describe("Builder architecture", () => {
   it("defines every technical choice across all nine purposes and provides vector icons", () => {
     for (const branch of discovery.branches) {
-      expect(schematics[branch.id]).toBeDefined()
+      const svg = readFileSync(new URL(`../public/builder-schematics/${branch.id}.svg`, import.meta.url), "utf8")
+      expect(svg).toMatch(/<animate(?:Motion|Transform)?\b/)
       expect(vectors).toHaveProperty(branch.icon)
       const items = [...branch.groups.flatMap(({ options }) => options), ...branch.resources, ...branch.constraints]
       for (const item of items) {

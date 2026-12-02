@@ -20,7 +20,7 @@ export function BlueprintCanvas({ steps, setSteps, locked, paused }: { steps: Bl
 
   return (
     <div className="canvas" aria-label="Interactive solution blueprint">
-      <ReactFlow nodes={nodes} edges={edges} nodesDraggable={!locked} nodesConnectable={false} deleteKeyCode={null} fitView fitViewOptions={{ padding: 0.2, maxZoom: 1 }} minZoom={0.15} forceColorMode="dark" zoomOnScroll={false}
+      <ReactFlow nodes={nodes} edges={edges} nodesDraggable={!locked} nodesConnectable={false} deleteKeyCode={null} fitView fitViewOptions={{ padding: 0.2, maxZoom: 1 }} minZoom={0.15} forceColorMode="dark" zoomOnScroll={false} proOptions={{ hideAttribution: true }}
         onNodesChange={(changes) => {
           if (locked) return
           const positions = new Map(changes.getByType("position").map(({ id, position }) => [id, position]))

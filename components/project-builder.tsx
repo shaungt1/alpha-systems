@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { CalendarDays, Check, FileDown, Lightbulb, Mail, MessageSquare, Network, Phone, ShieldCheck } from "lucide-react"
+import { CalendarDays, Check, Mail, MessageSquare, Network, Phone, ShieldCheck, X } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -13,8 +13,10 @@ import { mailDraft } from "@/components/inquiry-form"
 import { NdaRequest } from "@/components/nda-request"
 import { BlueprintCapture } from "@/components/blueprint-capture"
 import { BuilderSchematic } from "@/components/builder-schematic"
+import { BuilderWelcome } from "@/components/builder-welcome"
 import { BuilderIcon } from "@/components/builder-icons"
 import { BuilderPanel, IndustryField, OptionGrid, SectionPreferences } from "@/components/builder-fields"
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { company, contact } from "@/lib/site"
 import { compileBrief, discovery, downloadFile, draftKey, initialSteps, newIntake, restoreIntake, toggleChoice, type BlueprintStep, type Intake, type Parameters } from "@/lib/project-builder"
 import { composeArchitecture, durationLabel, investmentPreferences, investmentRanges, noConstraints, noResources, planningError, startWindows, type Entity } from "@/lib/builder-architecture"
@@ -34,17 +36,27 @@ const headings = [
 const viewLabels = ["Architecture", "Workflow diagram", "Workflow", "Roadmap", "Project brief"] as const
 type View = (typeof viewLabels)[number]
 const bookingUrl = contact.booking
+const subscribeToHydration = () => () => {}
+const clientSnapshot = () => true
+const serverSnapshot = () => false
 
 export function ProjectBuilderEntry() {
   const search = useSearchParams()
   const signInFailed = search.get("signin") === "failed"
-  return <ProjectBuilder key={search.get("purpose") ?? ""} suggested={search.get("purpose") ?? ""} resumeExport={search.get("resume") === "export" || signInFailed} signInFailed={signInFailed} />
+  const resumeExport = search.get("resume") === "export" || signInFailed
+  const suggested = search.get("purpose") ?? ""
+  const hydrated = useSyncExternalStore(subscribeToHydration, clientSnapshot, serverSnapshot)
+  if (resumeExport && !hydrated) return <div className="shell page-body"><h1>α1 Project Builder</h1><p>Restoring your blueprint…</p></div>
+  return <ProjectBuilder key={`${suggested}/${resumeExport}`} suggested={suggested} resumeExport={resumeExport} signInFailed={signInFailed} />
 }
 
 function StageHeading({ stage }: { stage: number }) {
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    if (stage > 0) title.current?.focus()
+    if (stage > 0) {
+      title.current?.focus({ preventScroll: true })
+      window.scrollTo({ top: 0, behavior: "instant" })
+    }
   }, [stage])
   return <h1 ref={title} tabIndex={-1}>{headings[stage]}</h1>
 }
@@ -75,7 +87,7 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
   const [pending] = useState(() => takePending(resumeExport))
   const [stage, setStage] = useState(pending ? 6 : 0)
   const [intake, setIntake] = useState(() => pending?.intake ?? newIntake(discovery.branches.some((branch) => branch.id === suggested) ? suggested : ""))
-  const [sheetOpen, setSheetOpen] = useState<boolean | null>(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [sheetExpanded, setSheetExpanded] = useState(false)
   const sheetToggle = useRef<HTMLButtonElement>(null)
   const [steps, setSteps] = useState<BlueprintStep[]>(() => pending?.steps ?? [])
@@ -113,7 +125,11 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
 
   function go(next: number) {
     setStatus("")
-    if (next === 2 && stage < 2) setSheetOpen((current) => current ?? true)
+    if (next === 0) window.scrollTo({ top: 0, behavior: "instant" })
+    if (next < 1 || next > 4) {
+      setSheetOpen(false)
+      setSheetExpanded(false)
+    }
     setStage(next)
   }
 
@@ -135,9 +151,9 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
     setIntake((current) => ({ ...current, choices: { ...current.choices, [`${section}:custom`]: [value] } }))
   }
 
-  function closeSheet() {
-    setSheetOpen(false)
-    setSheetExpanded(false)
+  function changeSheet(open: boolean) {
+    setSheetOpen(open)
+    if (!open) setSheetExpanded(false)
     sheetToggle.current?.focus()
   }
 
@@ -210,47 +226,43 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
   return (
     <section className="builder-surface" data-builder-stage={stage}>
       <div className="shell builder-main">
-        <div className="builder-top"><p className="eyebrow">α1 Project Builder</p><NdaRequest source="Project Builder"><ShieldCheck size={17} /> NDA & help</NdaRequest></div>
-        {showSheet && <ol className="stepper" aria-label="Planning progress">{stageLabels.map((label, index) => <li key={label} aria-current={stage === index + 1 ? "step" : undefined}>{stage > index + 1 ? <button onClick={() => go(index + 1)}><Check size={17} />{label}</button> : <span><b>{index + 1}</b>{label}</span>}</li>)}</ol>}
-        <div className="builder-workbench" data-sheet-open={Boolean(showSheet && sheetOpen && architecture)} data-expanded={sheetExpanded}>
+        <div className="builder-top"><p className="eyebrow">α1 Project Builder</p>{stage > 0 && <NdaRequest source="Project Builder"><ShieldCheck size={17} /> NDA & help</NdaRequest>}</div>
+        <div className="builder-workbench">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={stage}
             initial={reduced ? false : { opacity: 0, filter: "blur(5px)", transform: "translateY(8px)" }}
             animate={{ opacity: 1, filter: "blur(0px)", transform: "translateY(0px)" }}
             exit={reduced ? {} : { opacity: 0, filter: "blur(4px)", transform: "translateY(-4px)", transition: { duration: 0.14 } }}
             transition={{ duration: reduced ? 0 : 0.26 }}>
-            <div className={stage === 0 ? undefined : "builder-stage-hero"}>
+            <header className="builder-stage-hero" data-welcome={stage === 0}>
               <div>
                 <StageHeading stage={stage} />
+                {stage === 0 && <p className="builder-lead">Turn your idea into a preliminary solution blueprint. Choose what you need, see how the pieces could fit together, and take a plan into your first engineering conversation.</p>}
                 {stage === 1 && <p className="builder-lead">Choose the direction that best matches what you want to accomplish.</p>}
                 {stage === 2 && <p className="builder-lead">Choose what applies to your project. Every field on this step is optional.</p>}
                 {stage === 3 && <p className="builder-lead">Share any timing or investment preferences that would help us scope the work.</p>}
                 {stage === 4 && <p className="builder-lead">Identify the resources you already have and any boundaries we should plan for.</p>}
               </div>
-              {stage > 0 && <div className="builder-schematic-panel">
-                <BuilderSchematic purpose={branch?.id ?? ""} paused={motionPaused} replay={replay} />
-                {!reduced && <div className="schematic-controls">
+              <div className="builder-schematic-panel">
+                <BuilderSchematic purpose={stage === 0 ? "workspace" : branch?.id ?? "ai-integration"} paused={motionPaused} replay={replay} />
+                <div className="schematic-controls">
                   <button className="quiet-button" type="button" aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? "Resume motion" : "Pause motion"}</button>
                   <button className="quiet-button" type="button" onClick={() => { setReplay(replay + 1); setPaused(false) }}>Replay</button>
-                </div>}
-              </div>}
-            </div>
-            {showSheet && architecture && <div className="builder-sheet-controls">
-              <button ref={sheetToggle} className="action outline" type="button" aria-expanded={Boolean(sheetOpen)} aria-controls="builder-live-architecture" onClick={() => sheetOpen ? closeSheet() : setSheetOpen(true)}>
-                <Network size={17} /> {sheetOpen ? "Hide live blueprint" : "Open live blueprint"}
-              </button>
-              {sheetOpen && <button className="quiet-button" type="button" aria-pressed={sheetExpanded} onClick={() => setSheetExpanded(!sheetExpanded)}>{sheetExpanded ? "Collapse blueprint" : "Expand blueprint"}</button>}
-            </div>}
-            {stage === 0 && <>
-              <p className="builder-lead">Turn your idea into a preliminary solution blueprint. Select what you need, see how the pieces could fit together, and take a plan into your first engineering conversation.</p>
-              <div className="card-grid trio builder-benefits">
-                <div className="glass content-card"><Lightbulb /><h3>Define your idea</h3><p>Start with one goal and explore relevant capabilities.</p></div>
-                <div className="glass content-card"><Network /><h3>Explore a solution</h3><p>See a conceptual workflow you can refine.</p></div>
-                <div className="glass content-card"><FileDown /><h3>Take your plan</h3><p>Sign up to receive your blueprint by email and download your copy.</p></div>
+                </div>
               </div>
-              <div className="glass privacy-note"><ShieldCheck size={22} /><div><strong>You control what you share.</strong><p>Keep confidential material, credentials, and sensitive personal data out of this experience. <NdaRequest source="Project Builder" className="text-link">Request an NDA</NdaRequest> before sharing protected information.</p></div></div>
-              <div className="actions builder-actions"><button className="action primary" onClick={() => go(1)}>Start building my project</button><button className="action outline" onClick={resumeDraft}>Resume saved draft</button><button className="quiet-button" onClick={clearDraft}>Clear saved draft</button></div>
+            </header>
+            {showSheet && <>
+              <div className="builder-sheet-controls">
+                <button ref={sheetToggle} className="action outline" type="button" aria-expanded={sheetOpen} aria-haspopup="dialog"
+                  aria-controls={sheetOpen ? "builder-live-architecture" : undefined} disabled={!architecture} onClick={() => changeSheet(!sheetOpen)}>
+                  <Network size={17} aria-hidden="true" /> {sheetOpen ? "Hide live blueprint" : "Open live blueprint"}
+                </button>
+              </div>
+              <ol className="stepper" aria-label="Planning progress">{stageLabels.map((label, index) => <li key={label} aria-current={stage === index + 1 ? "step" : undefined}>
+                {stage > index + 1 ? <button type="button" onClick={() => go(index + 1)}><Check size={17} aria-hidden="true" />{label}</button> : <span><b>{index + 1}</b>{label}</span>}
+              </li>)}</ol>
             </>}
+            {stage === 0 && <BuilderWelcome start={() => go(1)} resume={resumeDraft} clear={clearDraft} status={status} />}
             {stage === 1 && <>
               <div className="purpose-grid" role="radiogroup" aria-label="Project purpose">
                 {discovery.branches.map((option) => <label className="glass purpose-card" key={option.id}>
@@ -383,30 +395,24 @@ function ProjectBuilder({ suggested, resumeExport, signInFailed }: { suggested: 
             </>}
           </motion.div>
         </AnimatePresence>
-        {showSheet && architecture && <div id="builder-live-architecture" className="builder-sheet-slot">
-          <AnimatePresence initial={false}>
-            {sheetOpen && <motion.aside
-              initial={reduced ? false : { opacity: 0, transform: "translate(var(--sheet-x), var(--sheet-y))" }}
-              animate={{ opacity: 1, transform: "translate(0, 0)" }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, transform: "translate(var(--sheet-x), var(--sheet-y))" }}
-              transition={{ duration: reduced ? 0 : .24 }}
-              className="builder-sheet glass" aria-label="Live project blueprint" data-expanded={sheetExpanded}
-              onKeyDown={(event) => { if (event.key === "Escape") closeSheet() }}
-            >
-              <div className="builder-sheet-header">
-                <h2>Live project blueprint</h2>
-                <div className="actions">
-                  <button type="button" className="quiet-button" aria-pressed={sheetExpanded} onClick={() => setSheetExpanded(!sheetExpanded)}>{sheetExpanded ? "Collapse" : "Expand"}</button>
-                  <button type="button" className="quiet-button" onClick={closeSheet}>Close</button>
-                </div>
-              </div>
-              <ArchitectureCanvas architecture={architecture} paused={motionPaused} followChanges />
-              <button type="button" className="quiet-button save-builder-draft" onClick={saveDraft}>Save selections on this device</button>
-            </motion.aside>}
-          </AnimatePresence>
-        </div>}
         </div>
-        <p className="builder-status" role="status">{status}</p>
+        {showSheet && architecture && <Sheet open={sheetOpen} onOpenChange={changeSheet} modal={false} disablePointerDismissal>
+          <SheetContent id="builder-live-architecture" className="builder-live-sheet" side="right" showOverlay={false} showCloseButton={false}
+            data-expanded={sheetExpanded} finalFocus={sheetToggle}>
+            <div className="builder-sheet-header">
+              <SheetTitle>Live project blueprint</SheetTitle>
+              <div className="actions">
+                <button type="button" className="quiet-button" aria-pressed={sheetExpanded} onClick={() => setSheetExpanded(!sheetExpanded)}>{sheetExpanded ? "Collapse" : "Expand"}</button>
+                <SheetClose className="quiet-button builder-sheet-close" aria-label="Close live blueprint"><X size={20} aria-hidden="true" /></SheetClose>
+              </div>
+            </div>
+            <SheetDescription>Inspect the components and connections as your selections update.</SheetDescription>
+            <ArchitectureCanvas architecture={architecture} paused={motionPaused} followChanges />
+            <button type="button" className="quiet-button save-builder-draft" onClick={saveDraft}>Save selections on this device</button>
+            {status && <p role="status">{status}</p>}
+          </SheetContent>
+        </Sheet>}
+        {stage > 0 && !sheetOpen && <p className="builder-status" role="status">{status}</p>}
       </div>
     </section>
   )

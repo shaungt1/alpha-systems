@@ -5,7 +5,6 @@ import { PDFDocument, PDFName, PDFString, rgb, type PDFFont, type PDFPage } from
 import QRCode from "qrcode"
 import vectors from "./builder-icon-vectors.json"
 import type { Architecture } from "./builder-architecture"
-import { schematics } from "./builder-schematics"
 import { brand, company, contact } from "./site"
 
 const navy = rgb(.05, .11, .17)
@@ -19,6 +18,7 @@ const left = 48
 const right = 564
 const width = right - left
 const fonts = path.join(process.cwd(), "node_modules", "@fontsource", "noto-sans", "files")
+const coverArtwork = path.join(process.cwd(), "public", "logo-deisgns", "alpha_systems_dark_star_orbit.png")
 
 // Vector outlines from the installed Lucide library (ISC), shared by name with the UI.
 const iconVectors = vectors as unknown as Record<string, [string, Record<string, string>][]>
@@ -100,9 +100,13 @@ export async function builderPdf(input: PdfInput) {
   doc.setCreationDate(date)
   doc.setModificationDate(date)
   doc.registerFontkit(fontkit)
-  const [regular, bold, greek] = await Promise.all([
-    "noto-sans-latin-400-normal.woff", "noto-sans-latin-700-normal.woff", "noto-sans-greek-700-normal.woff",
-  ].map(async (file) => doc.embedFont(await readFile(path.join(fonts, file)), { subset: true })))
+  const embedFont = async (file: string) => doc.embedFont(await readFile(path.join(fonts, file)), { subset: true })
+  const [regular, bold, greek, cover] = await Promise.all([
+    embedFont("noto-sans-latin-400-normal.woff"),
+    embedFont("noto-sans-latin-700-normal.woff"),
+    embedFont("noto-sans-greek-700-normal.woff"),
+    readFile(coverArtwork).then((bytes) => doc.embedPng(bytes)),
+  ])
   let page = doc.addPage([612, 792])
   let y = 0
   const write = (value: string, x: number, y: number, size = 10, font = regular, color = navy) => {
@@ -140,13 +144,11 @@ export async function builderPdf(input: PdfInput) {
     if (entry) { write(entry, left, coverY, 10, regular, cyan); coverY -= 16 }
   }
   write(`${reference}  ·  ${date.toISOString().slice(0, 10)}`, left, coverY, 10, regular, cyan)
-  const schematic = schematics[architecture.purpose.id] ?? schematics["ai-integration"]
-  rect(left, 260, width, 206, rgb(.07, .17, .24), rgb(.19, .38, .47))
-  page.drawSvgPath(schematic.path, { x: 68, y: 474, scale: 1.12, borderColor: cyan, borderWidth: 1 })
-  page.drawSvgPath("M265 114h38v-26h31 M303 114v40h31 M265 114h-15", { x: 68, y: 474, scale: 1.12, borderColor: cyan, borderWidth: .8 })
-  for (const [index, label] of schematic.labels.entries()) {
-    write(label.toUpperCase(), 440, 411 - index * 36, 8, bold, cyan)
-  }
+  const art = cover.scaleToFit(width, 230)
+  const artX = (612 - art.width) / 2
+  const artY = Math.min(464, coverY - 18) - art.height
+  rect(artX - 2, artY - 2, art.width + 4, art.height + 4, rgb(.07, .17, .24), rgb(.24, .45, .57))
+  page.drawImage(cover, { x: artX, y: artY, ...art })
   drawQr(page, 455, 94, 109, contact.booking)
   const bookingLink = doc.context.register(doc.context.obj({
     Type: "Annot", Subtype: "Link", Rect: [455, 94, 564, 203], Border: [0, 0, 0],

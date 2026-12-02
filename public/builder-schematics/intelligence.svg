@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 248" role="img" aria-label="Implement Business Intelligence and Analytics" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<title>Implement Business Intelligence and Analytics</title>
+<desc>Data channels feed a processor and animated analytical signals. Conceptual illustration, not a project architecture.</desc>
+<defs>
+<filter id="glow" x="-100%" y="-250%" width="300%" height="600%">
+<feGaussianBlur stdDeviation="2.5" result="blur"/>
+<feMerge>
+<feMergeNode in="blur"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+<linearGradient id="comet" x1="0%" x2="100%">
+<stop offset="0%" stop-color="#76cfee" stop-opacity="0"/>
+<stop offset="70%" stop-color="#81d9f5" stop-opacity=".6"/>
+<stop offset="100%" stop-color="#c7f4ff"/>
+</linearGradient>
+<linearGradient id="radarfade" x1="0" x2="1" y1="1" y2="0">
+<stop stop-color="#4f9eb8" stop-opacity="0"/>
+<stop offset="1" stop-color="#4f9eb8" stop-opacity=".28"/>
+</linearGradient>
+</defs>
+<g opacity=".44">
+<path d="M20 95H740" fill="none" stroke="#486a7d" stroke-width="0.6" stroke-dasharray="12 5 2 5"/>
+<path d="M20 177H740 M20 239H740" fill="none" stroke="#486a7d" stroke-width="0.5" stroke-dasharray="2 7"/>
+<path d="M20 18V239 M740 18V239" fill="none" stroke="#486a7d" stroke-width="0.45" stroke-dasharray="3 6"/>
+</g>
+<ellipse cx="72" cy="45" rx="14" ry="5.5" fill="#153749" stroke="#8bbfd4" stroke-width=".85"/>
+<path d="M58 45V64Q72 75 86 64V45 M58 53Q72 64 86 53" fill="none" stroke="#8bbfd4" stroke-width="0.85" />
+<text x="98" y="57" text-anchor="start" font-size="8.3" fill="#8aafc2" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >SOURCE A</text>
+<path d="M162 53H203V92H244" fill="none" stroke="#486a7d" stroke-width="0.8" />
+<path d="M162 53H203V92H244" pathLength="100" fill="none" stroke="#b8efff" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="10 90" opacity=".9" filter="url(#glow)">
+<animate attributeName="stroke-dashoffset" from="10" to="-90" dur="3.5s" begin="0.0s" repeatCount="indefinite"/>
+</path>
+<ellipse cx="72" cy="84" rx="14" ry="5.5" fill="#153749" stroke="#8bbfd4" stroke-width=".85"/>
+<path d="M58 84V103Q72 114 86 103V84 M58 92Q72 103 86 92" fill="none" stroke="#8bbfd4" stroke-width="0.85" />
+<text x="98" y="96" text-anchor="start" font-size="8.3" fill="#8aafc2" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >SOURCE B</text>
+<path d="M162 92H203V92H244" fill="none" stroke="#486a7d" stroke-width="0.8" />
+<path d="M162 92H203V92H244" pathLength="100" fill="none" stroke="#b8efff" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="10 90" opacity=".9" filter="url(#glow)">
+<animate attributeName="stroke-dashoffset" from="10" to="-90" dur="3.5s" begin="0.5s" repeatCount="indefinite"/>
+</path>
+<ellipse cx="72" cy="123" rx="14" ry="5.5" fill="#153749" stroke="#8bbfd4" stroke-width=".85"/>
+<path d="M58 123V142Q72 153 86 142V123 M58 131Q72 142 86 131" fill="none" stroke="#8bbfd4" stroke-width="0.85" />
+<text x="98" y="135" text-anchor="start" font-size="8.3" fill="#8aafc2" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >SOURCE C</text>
+<path d="M162 131H203V92H244" fill="none" stroke="#486a7d" stroke-width="0.8" />
+<path d="M162 131H203V92H244" pathLength="100" fill="none" stroke="#b8efff" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="10 90" opacity=".9" filter="url(#glow)">
+<animate attributeName="stroke-dashoffset" from="10" to="-90" dur="3.5s" begin="1.0s" repeatCount="indefinite"/>
+</path>
+<rect x="251" y="65" width="56" height="56" rx="3" fill="#142f40" stroke="#8bbfd4" stroke-width=".85" />
+<rect x="261" y="75" width="36" height="36" rx="2" fill="none" stroke="#8bbfd4" stroke-width=".85" />
+<rect x="267" y="81" width="24" height="24" rx="1" fill="#17394c" stroke="#486a7d" stroke-width=".85" />
+<path d="M259.0 59V65 M259.0 121v6 M245 73.0H251 M307 73.0h6" fill="none" stroke="#8bbfd4" stroke-width="0.85" />
+<path d="M267.0 59V65 M267.0 121v6 M245 81.0H251 M307 81.0h6" fill="none" stroke="#8bbfd4" stroke-width="0.85" />
+<path d="M275.0 59V65 M275.0 121v6 M245 89.0H251 M307 89.0h6" fill="none" stroke="#8bbfd4" stroke-width="0.85" />
+<path d="M283.0 59V65 M283.0 121v6 M245 97.0H251 M307 97.0h6" fill="none" stroke="#8bbfd4" stroke-width="0.85" />
+<path d="M291.0 59V65 M291.0 121v6 M245 105.0H251 M307 105.0h6" fill="none" stroke="#8bbfd4" stroke-width="0.85" />
+<path d="M299.0 59V65 M299.0 121v6 M245 113.0H251 M307 113.0h6" fill="none" stroke="#8bbfd4" stroke-width="0.85" />
+<text x="279.0" y="97.0" text-anchor="middle" font-size="13" fill="#b8efff" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >BI</text>
+<path d="M313 93H360" fill="none" stroke="#8bbfd4" stroke-width="1" />
+<path d="M313 93H360" pathLength="100" fill="none" stroke="#b8efff" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="10 90" opacity=".9" filter="url(#glow)">
+<animate attributeName="stroke-dashoffset" from="10" to="-90" dur="3.5s" begin="1s" repeatCount="indefinite"/>
+</path>
+<rect x="360" y="28" width="285" height="132" rx="4" fill="#102430" stroke="#8bbfd4" stroke-width=".85" />
+<path d="M360 50H645 M376 135H629 M376 61V135" fill="none" stroke="#486a7d" stroke-width="0.85" />
+<rect x="389" y="105" width="16" height="30" rx="1" fill="#22536a" stroke="#8bbfd4" stroke-width=".55">
+<animate attributeName="height" values="7.5;30;30;7.5" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="y" values="127.5;105;105;127.5" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+</rect>
+<rect x="417" y="87" width="16" height="48" rx="1" fill="#22536a" stroke="#8bbfd4" stroke-width=".55">
+<animate attributeName="height" values="12.0;48;48;12.0" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="y" values="123.0;87;87;123.0" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+</rect>
+<rect x="445" y="97" width="16" height="38" rx="1" fill="#22536a" stroke="#8bbfd4" stroke-width=".55">
+<animate attributeName="height" values="9.5;38;38;9.5" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="y" values="125.5;97;97;125.5" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+</rect>
+<rect x="473" y="70" width="16" height="65" rx="1" fill="#22536a" stroke="#8bbfd4" stroke-width=".55">
+<animate attributeName="height" values="16.2;65;65;16.2" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="y" values="118.8;70;70;118.8" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+</rect>
+<rect x="501" y="81" width="16" height="54" rx="1" fill="#22536a" stroke="#8bbfd4" stroke-width=".55">
+<animate attributeName="height" values="13.5;54;54;13.5" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="y" values="121.5;81;81;121.5" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+</rect>
+<rect x="529" y="60" width="16" height="75" rx="1" fill="#22536a" stroke="#8bbfd4" stroke-width=".55">
+<animate attributeName="height" values="18.8;75;75;18.8" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="y" values="116.2;60;60;116.2" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+</rect>
+<rect x="557" y="74" width="16" height="61" rx="1" fill="#22536a" stroke="#8bbfd4" stroke-width=".55">
+<animate attributeName="height" values="15.2;61;61;15.2" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="y" values="119.8;74;74;119.8" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+</rect>
+<rect x="585" y="52" width="16" height="83" rx="1" fill="#22536a" stroke="#8bbfd4" stroke-width=".55">
+<animate attributeName="height" values="20.8;83;83;20.8" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="y" values="114.2;52;52;114.2" keyTimes="0;.35;.83;1" dur="7s" repeatCount="indefinite"/>
+</rect>
+<path d="M389 112L417 94 445 103 473 75 501 84 529 63 557 76 600 55" fill="none" stroke="#b8efff" stroke-width="1.2" />
+<path d="M389 112L417 94 445 103 473 75 501 84 529 63 557 76 600 55" pathLength="100" fill="none" stroke="#b8efff" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="10 90" opacity=".9" filter="url(#glow)">
+<animate attributeName="stroke-dashoffset" from="10" to="-90" dur="3.2s" begin="1.6s" repeatCount="indefinite"/>
+</path>
+<text x="373" y="43" text-anchor="start" font-size="8.3" fill="#8aafc2" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >ANALYTICAL SIGNAL</text>
+<text x="630" y="43" text-anchor="end" font-size="7.5" fill="#486a7d" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >ILLUSTRATIVE</text>
+<path d="M278 59 L301 20 H314" fill="none" stroke="#486a7d" stroke-width="0.75" />
+<circle cx="278" cy="59" r="1.8" fill="#8bbfd4" stroke="none" stroke-width=".85" />
+<text x="319" y="23" text-anchor="start" font-size="8.3" fill="#8aafc2" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >ANALYTICS ENGINE</text>
+<path d="M18 201 C70 202 94 198 130 203 C192 211 245 226 316 211 C378 199 430 198 494 180 C553 162 603 150 739 126" fill="none" stroke="#58859b" stroke-width="0.95" stroke-dasharray="1.4 5.5" stroke-linecap="round" opacity=".78"/>
+<path d="M130 203 L112 227 H99" fill="none" stroke="#486a7d" stroke-width="0.75" />
+<circle cx="130" cy="203" r="1.8" fill="#8bbfd4" stroke="none" stroke-width=".85" />
+<text x="94" y="230" text-anchor="end" font-size="8.3" fill="#8aafc2" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >A / 01</text>
+<circle cx="130" cy="203" r="10" fill="none" stroke="#648b9e" stroke-width=".85" stroke-dasharray="1 3.7"/>
+<circle cx="130" cy="203" r="6.1" fill="#0d2636" stroke="#7ba5b7" stroke-width=".85" />
+<circle cx="130" cy="203" r="2.6" fill="#8cb8ca" stroke="none" stroke-width=".85" />
+<circle cx="130" cy="203" r="7" fill="none" stroke="#b8efff" stroke-width=".9"  opacity="0">
+<animate attributeName="r" values="7;7;22;7;7" keyTimes="0;0.18854;0.27854;0.28354;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;.85;0;0;0" keyTimes="0;0.18654;0.18854;0.27854;0.28354;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<circle cx="130" cy="203" r="7" fill="none" stroke="#b8efff" stroke-width=".9" stroke-dasharray="1 3.4" opacity="0">
+<animate attributeName="r" values="7;7;29;7;7" keyTimes="0;0.21454;0.30454;0.30954;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;.85;0;0;0" keyTimes="0;0.21254;0.21454;0.30454;0.30954;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<circle cx="130" cy="203" r="3.3" fill="#b8efff" opacity="0" filter="url(#glow)">
+<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.17954;0.18854;0.26854;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<path d="M316 211 L345 186 H358" fill="none" stroke="#486a7d" stroke-width="0.75" />
+<circle cx="316" cy="211" r="1.8" fill="#8bbfd4" stroke="none" stroke-width=".85" />
+<text x="363" y="189" text-anchor="start" font-size="8.3" fill="#8aafc2" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >α / R1</text>
+<circle cx="316" cy="211" r="10" fill="none" stroke="#648b9e" stroke-width=".85" stroke-dasharray="1 3.7"/>
+<circle cx="316" cy="211" r="6.1" fill="#0d2636" stroke="#7ba5b7" stroke-width=".85" />
+<circle cx="316" cy="211" r="2.6" fill="#8cb8ca" stroke="none" stroke-width=".85" />
+<circle cx="316" cy="211" r="7" fill="none" stroke="#b8efff" stroke-width=".9"  opacity="0">
+<animate attributeName="r" values="7;7;22;7;7" keyTimes="0;0.40816;0.49816;0.50316;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;.85;0;0;0" keyTimes="0;0.40616;0.40816;0.49816;0.50316;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<circle cx="316" cy="211" r="7" fill="none" stroke="#b8efff" stroke-width=".9" stroke-dasharray="1 3.4" opacity="0">
+<animate attributeName="r" values="7;7;29;7;7" keyTimes="0;0.43416;0.52416;0.52916;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;.85;0;0;0" keyTimes="0;0.43216;0.43416;0.52416;0.52916;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<circle cx="316" cy="211" r="3.3" fill="#b8efff" opacity="0" filter="url(#glow)">
+<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.39916;0.40816;0.48816;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<path d="M494 180 L524 207 H537" fill="none" stroke="#486a7d" stroke-width="0.75" />
+<circle cx="494" cy="180" r="1.8" fill="#8bbfd4" stroke="none" stroke-width=".85" />
+<text x="542" y="210" text-anchor="start" font-size="8.3" fill="#8aafc2" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >β / R2</text>
+<circle cx="494" cy="180" r="10" fill="none" stroke="#648b9e" stroke-width=".85" stroke-dasharray="1 3.7"/>
+<circle cx="494" cy="180" r="6.1" fill="#0d2636" stroke="#7ba5b7" stroke-width=".85" />
+<circle cx="494" cy="180" r="2.6" fill="#8cb8ca" stroke="none" stroke-width=".85" />
+<circle cx="494" cy="180" r="7" fill="none" stroke="#b8efff" stroke-width=".9"  opacity="0">
+<animate attributeName="r" values="7;7;22;7;7" keyTimes="0;0.62007;0.71007;0.71507;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;.85;0;0;0" keyTimes="0;0.61807;0.62007;0.71007;0.71507;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<circle cx="494" cy="180" r="7" fill="none" stroke="#b8efff" stroke-width=".9" stroke-dasharray="1 3.4" opacity="0">
+<animate attributeName="r" values="7;7;29;7;7" keyTimes="0;0.64607;0.73607;0.74107;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;.85;0;0;0" keyTimes="0;0.64407;0.64607;0.73607;0.74107;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<circle cx="494" cy="180" r="3.3" fill="#b8efff" opacity="0" filter="url(#glow)">
+<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.61107;0.62007;0.70007;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<path d="M739 126 L714 153 H701" fill="none" stroke="#486a7d" stroke-width="0.75" />
+<circle cx="739" cy="126" r="1.8" fill="#8bbfd4" stroke="none" stroke-width=".85" />
+<text x="696" y="156" text-anchor="end" font-size="8.3" fill="#8aafc2" stroke="none" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" letter-spacing=".85" >J / OUT</text>
+<circle cx="739" cy="126" r="10" fill="none" stroke="#648b9e" stroke-width=".85" stroke-dasharray="1 3.7"/>
+<circle cx="739" cy="126" r="6.1" fill="#0d2636" stroke="#7ba5b7" stroke-width=".85" />
+<circle cx="739" cy="126" r="2.6" fill="#8cb8ca" stroke="none" stroke-width=".85" />
+<circle cx="739" cy="126" r="7" fill="none" stroke="#b8efff" stroke-width=".9"  opacity="0">
+<animate attributeName="r" values="7;7;22;7;7" keyTimes="0;0.91429;0.99900;0.99950;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;.85;0;0;0" keyTimes="0;0.91229;0.91429;0.99900;0.99950;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<circle cx="739" cy="126" r="7" fill="none" stroke="#b8efff" stroke-width=".9" stroke-dasharray="1 3.4" opacity="0">
+<animate attributeName="r" values="7;7;29;7;7" keyTimes="0;0.94029;0.99900;0.99950;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;.85;0;0;0" keyTimes="0;0.93829;0.94029;0.99900;0.99950;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<circle cx="739" cy="126" r="3.3" fill="#b8efff" opacity="0" filter="url(#glow)">
+<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.90529;0.91429;0.99429;1" dur="7s" repeatCount="indefinite"/>
+</circle>
+<path d="M18 201 C70 202 94 198 130 203 C192 211 245 226 316 211 C378 199 430 198 494 180 C553 162 603 150 739 126" pathLength="100" fill="none" stroke="#b8efff" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="7 200" opacity="0">
+<animate attributeName="stroke-dashoffset" values="7;7;-93;-93" keyTimes="0;.057142857;.914285714;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;0.19;0.19;0;0" keyTimes="0;.05714;.075;.91428;.96;1" dur="7s" repeatCount="indefinite"/>
+</path>
+<path d="M18 201 C70 202 94 198 130 203 C192 211 245 226 316 211 C378 199 430 198 494 180 C553 162 603 150 739 126" pathLength="100" fill="none" stroke="#b8efff" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4.8 200" opacity="0">
+<animate attributeName="stroke-dashoffset" values="4.8;4.8;-95.2;-95.2" keyTimes="0;.057142857;.914285714;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;0.48;0.48;0;0" keyTimes="0;.05714;.075;.91428;.96;1" dur="7s" repeatCount="indefinite"/>
+</path>
+<path d="M18 201 C70 202 94 198 130 203 C192 211 245 226 316 211 C378 199 430 198 494 180 C553 162 603 150 739 126" pathLength="100" fill="none" stroke="#b8efff" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="2.4 200" opacity="0">
+<animate attributeName="stroke-dashoffset" values="2.4;2.4;-97.6;-97.6" keyTimes="0;.057142857;.914285714;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;0;0.92;0.92;0;0" keyTimes="0;.05714;.075;.91428;.96;1" dur="7s" repeatCount="indefinite"/>
+</path>
+<g opacity="0">
+<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.05714;.075;.91428;.96;1" dur="7s" repeatCount="indefinite"/>
+<circle r="2.6" fill="#b8efff" filter="url(#glow)"/>
+<animateMotion path="M18 201 C70 202 94 198 130 203 C192 211 245 226 316 211 C378 199 430 198 494 180 C553 162 603 150 739 126" rotate="auto" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;.057142857;.914285714;1" dur="7s" repeatCount="indefinite"/>
+</g>
+</svg>
