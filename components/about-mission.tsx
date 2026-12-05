@@ -67,10 +67,10 @@ const disciplines = [
 
 export function AboutMission() {
   return (
-    <div className={`shell ${styles.page}`}>
-      <section aria-labelledby="about-heading">
-        <div className="about-orbit">
-          <SpaceBackdrop />
+    <>
+      <section aria-labelledby="about-heading" className="page-banner page-banner-orbit">
+        <SpaceBackdrop variant="about" />
+        <div className="shell">
           <Reveal className={styles.intro}>
             <p className="eyebrow">Engineering what comes next</p>
             <h1 id="about-heading">
@@ -84,6 +84,9 @@ export function AboutMission() {
             </p>
           </Reveal>
         </div>
+      </section>
+      <div className={`shell ${styles.page}`}>
+      <section aria-label="Alpha Systems mission display">
         <MissionDisplay />
       </section>
       <section aria-labelledby="about-story" className={styles.story}>
@@ -275,6 +278,7 @@ export function AboutMission() {
           </div>
         </Reveal>
       </section>
-    </div>
+      </div>
+    </>
   )
 }

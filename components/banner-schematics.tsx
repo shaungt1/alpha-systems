@@ -183,12 +183,32 @@ const pieces = [
   { name: "INTERFACE", px: 44, py: 30, d: "M580 160H614a6 6 0 0 0 12 0H660V220H580V196a6 6 0 0 0 0-12Z", lx: 620, ly: 212, glyph: "M607 180h26v19h-26zM607 185h26M611 182.5h.1M615 182.5h.1" },
 ] as const
 
-const feeds = ["M412 64L494 96", "M748 64L666 96", "M412 256L494 224", "M748 256L666 224"]
+const feeds = [
+  { d: "M412 64L494 96", x: 412, y: 64, label: "API", tx: 8, anchor: "start", source: <><circle r="5" /><circle className="bs-dash bs-spin" r="9" /></> },
+  { d: "M748 64L666 96", x: 748, y: 64, label: "DOCS", tx: -12, anchor: "end", source: <path d="M0-7l7 7-7 7-7-7z" /> },
+  { d: "M412 256L494 224", x: 412, y: 256, label: "SENSORS", tx: 10, anchor: "start", source: <path d="M0-7l7 11H-7z" /> },
+  { d: "M748 256L666 224", x: 748, y: 256, label: "USERS", tx: -12, anchor: "end", source: <path d="M-6-3.5 0-7l6 3.5v7L0 7l-6-3.5z" /> },
+] as const
+const packets = [
+  <circle key="c" r="2.3" />,
+  <rect key="s" x="-2" y="-2" width="4" height="4" />,
+  <path key="d" d="M0-2.8l2.8 2.8-2.8 2.8-2.8-2.8z" />,
+  <circle key="r" className="bs-packet-ring" r="2.6" />,
+]
 
 export function SolutionsSchematic() {
   return <Drawing variant="solutions">
     <Construction extra="M580 80V90M580 230V262M470 160h18M672 160h18" />
-    {feeds.map((d, index) => <g key={d}><path className="bs-dotted" d={d} /><Flow d={d} delay={index * .12} duration={7} kind="bs-flow bs-feed" /></g>)}
+    {feeds.map(({ d, x, y, label, tx, anchor, source }, index) => <g key={d}>
+      <path className="bs-dotted" d={d} />
+      <Flow d={d} delay={index * .12} duration={7} kind="bs-flow bs-feed" />
+      {packets.map((_, step) => <g key={step} className="bs-packet" style={vars({ "--path": `path("${d}")`, "--d": `${r1(index * .12 + step * .32)}s` })}>{packets[(step + index) % packets.length]}</g>)}
+      <g className="bs-source" transform={`translate(${x} ${y})`}>
+        <circle className="bs-ripple" r="9" style={vars({ "--d": `${index * .4}s` })} />
+        <g className="bs-line bs-source-shape">{source}</g>
+        <text className="bs-glyph-label" x={tx} y={y < 160 ? -10 : 17} textAnchor={anchor}>{label}</text>
+      </g>
+    </g>)}
     {pieces.map(({ name, px, py, d, lx, ly, glyph }) => <g key={name} className="bs-piece" style={vars({ "--px": `${px}px`, "--py": `${py}px` })}>
       <path className="bs-solid bs-line" d={d} />
       <path className="bs-line" d={glyph} />
@@ -245,6 +265,10 @@ export function AboutSchematic() {
       <path d="M338 62V272M334 62h8M334 272h8M338 62l-3 7h6zM338 272l-3-7h6z" />
     </g>
     <text className="bs-glyph-label" x="330" y="170" textAnchor="end">H 210</text>
+    <g className="bs-line">
+      <path className="bs-solid" d="M540 46h200v164H540zM540 218h200v44H540z" />
+      <path className="bs-fine" d="M540 66h200M540 90h200M540 114h200M540 138h200M540 162h200M540 186h200M566 46v164M714 46v164M540 240h200M640 240v22" />
+    </g>
 
     {assembly.map(({ y, rx, t, item }, index) => {
       const ex = r1((y - 165) * .07)
@@ -270,20 +294,12 @@ export function AboutSchematic() {
       </g>
     })}
 
-    <g className="bs-line">
-      <path className="bs-solid" d="M540 46h200v164H540z" />
-      <path className="bs-fine" d="M540 66h200M540 90h200M540 114h200M540 138h200M540 162h200M540 186h200M566 46v164M714 46v164" />
-      <path d="M540 218h200v44H540zM540 240h200M640 240v22" />
-    </g>
-    <g className="bs-rows-top">
-      {assembly.map(({ item }, index) => <rect key={item} className="bs-row" x="540" y={66 + index * 24} width="200" height="24" style={vars({ "--d": `${r1(index * BOM_CYCLE / 6)}s` })} />)}
-    </g>
     <text className="bs-glyph-label bs-head" x="547" y="59">ITEM</text>
     <text className="bs-glyph-label bs-head" x="572" y="59">DESCRIPTION</text>
     <text className="bs-glyph-label bs-head" x="727" y="59" textAnchor="middle">QTY</text>
     <text className="bs-glyph-label bs-head" x="547" y="233">BILL OF MATERIALS · ALPHA SYSTEMS</text>
     <text className="bs-glyph-label" x="547" y="254">DWG AS-001 · REV C</text>
-    <text className="bs-glyph-label" x="647" y="254">SCALE 1:1 · SHT 1/1</text>
+    <text className="bs-glyph-label" x="647" y="254">SCALE 1:1</text>
 
     <g className="bs-section">
       <path d="M352 0H500" />

@@ -3,7 +3,7 @@
 }
 
 .intro {
-  margin-bottom: clamp(1.6rem, 4vw, 3.25rem);
+  margin-bottom: 0;
 }
 
 .intro h1 {
