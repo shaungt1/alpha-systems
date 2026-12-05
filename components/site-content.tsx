@@ -3,17 +3,18 @@ import type { ReactNode } from "react"
 import { Reveal } from "@/components/reveal"
 import { LightRays } from "@/components/ui/light-rays"
 import { SpaceNavigation } from "@/components/space-navigation"
+import { BannerSchematic, type BannerVariant } from "@/components/banner-schematics"
 
-export function SpaceBackdrop() {
+export function SpaceBackdrop({ variant }: { variant?: BannerVariant }) {
   return <>
     <LightRays className="page-banner-rays" />
-    <SpaceNavigation />
+    {variant ? <BannerSchematic variant={variant} /> : <SpaceNavigation />}
   </>
 }
 
-export function PageBanner({ label, title, description, heritage = false }: { label?: string; title: string; description: string; heritage?: boolean }) {
+export function PageBanner({ label, title, description, heritage = false, variant }: { label?: string; title: string; description: string; heritage?: boolean; variant?: BannerVariant }) {
   return <section className={heritage ? "page-banner heritage-banner" : "page-banner page-banner-orbit"}>
-    {!heritage && <SpaceBackdrop />}
+    {!heritage && <SpaceBackdrop variant={variant} />}
     <div className="shell"><Reveal>{label && <p className="eyebrow">{label}</p>}<h1>{title}</h1><p>{description}</p></Reveal></div>
   </section>
 }

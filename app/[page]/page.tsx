@@ -10,7 +10,9 @@ import { CareersApplication } from "@/components/careers-application"
 import { ServicesCatalog } from "@/components/services-catalog"
 import { AboutMission } from "@/components/about-mission"
 import { ConceptGallery } from "@/components/concept-gallery"
+import { TeamPage } from "@/components/team-page"
 import { PageBanner, PageCTA, TextCards } from "@/components/site-content"
+import type { BannerVariant } from "@/components/banner-schematics"
 import { Reveal } from "@/components/reveal"
 import { GlowingEffect } from "@/components/ui/glowing-effect"
 import { audiences, industries, pages, solutions } from "@/lib/page-content"
@@ -18,6 +20,13 @@ import { company, contact, engagements, services } from "@/lib/site"
 
 type Slug = keyof typeof pages
 type Props = { params: Promise<{ page: string }> }
+
+const bannerVariants: Partial<Record<Slug, BannerVariant>> = {
+  services: "services",
+  capabilities: "capabilities",
+  solutions: "solutions",
+  contact: "contact",
+}
 
 function isPage(value: string): value is Slug {
   return Object.hasOwn(pages, value)
@@ -35,12 +44,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: pages[page][0], description: pages[page][1], alternates: { canonical: `/${page}` }, robots: ["client-access", "job-application"].includes(page) ? { index: false } : undefined }
 }
 
-const team = [
-  { name: "Shaun Pritchard", initials: "SP", role: "CTO & Principal Systems Architect", image: process.env.NEXT_PUBLIC_SHAUN_HEADSHOT_PATH || "/shaun-pritchard.webp" },
-  { name: "Leah Goplin", initials: "LG", role: "Lead UX/UI Designer" },
-  { name: "Rylee Pritchard", initials: "RP" },
-  { name: "Ashton Pritchard", initials: "AP" },
-]
 
 function ContactPage() {
   return <div className="contact-layout">
@@ -88,11 +91,7 @@ function PageContent({ page }: { page: Slug }) {
       <div className="actions"><Link href="/contact" className="action primary">Request case studies</Link><Link href="/nda" className="action outline">Ask about confidentiality</Link></div>
     </Reveal>
     case "edge-cases": return <PageCTA title="What are you trying to solve?" href={`mailto:${contact.general}?subject=Alpha%20Systems%20engineering%20examples`} label="Email for examples">Send us the problem you’re investigating, the systems involved, and the constraints you’re comfortable sharing.</PageCTA>
-    case "team": return <div className="team-scale-grid">{team.map(({ name, initials, role, image }) => <Reveal key={name} className="team-member">
-      <div className="team-portrait" aria-hidden="true">{image?.startsWith("/") && !image.startsWith("//")
-        ? <Image src={image} width={640} height={549} alt="" unoptimized /> : initials}</div>
-      <h2>{name}</h2>{role && <p>{role}</p>}
-    </Reveal>)}</div>
+    case "team": return <TeamPage />
     case "industries": return <>
       <div className="card-grid trio">{industries.map(([title, description, id]) => <Reveal key={title} className="glass content-card spectral-card"><h2>{title}</h2><p>{description}</p><Link className="text-link" href={`/capabilities#${id}`}>Explore relevant capabilities</Link></Reveal>)}</div>
       <Reveal className="glass content-card"><h2>Federal contracting and small business R&amp;D</h2>
@@ -125,5 +124,5 @@ export default async function ContentPage({ params }: Props) {
   if (!isPage(page)) notFound()
   if (page === "about") return <AboutMission />
   const heritage = page === "pritchard-company"
-  return <div className={heritage ? "heritage-page" : undefined}><PageBanner title={pages[page][0]} description={pages[page][1]} label={heritage ? "Parent company" : "Alpha Systems"} heritage={heritage} /><div className="shell page-body"><PageContent page={page} /></div></div>
+  return <div className={heritage ? "heritage-page" : undefined}><PageBanner title={pages[page][0]} description={pages[page][1]} label={heritage ? "Parent company" : "Alpha Systems"} heritage={heritage} variant={bannerVariants[page]} /><div className="shell page-body"><PageContent page={page} /></div></div>
 }
