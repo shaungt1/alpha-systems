@@ -1,6 +1,8 @@
 .home-shell { width: min(100% - 3.5rem, 1336px); }
 .hero .hero-inner { padding-top: clamp(4rem, 8vw, 6.7rem); }
 .hero .hero-inner > p { max-width: 43rem; font-size: clamp(1rem, 1.6vw, 1.17rem); line-height: 1.65; }
+.hero .hero-inner > p + p { margin-top: 0; }
+.hero .hero-inner > p a { color: #a4dfff; text-decoration: underline; text-underline-offset: 4px; }
 .headline-block { position: relative; width: fit-content; max-width: 100%; }
 .hero .hero-headline { position: relative; font-size: clamp(2.45rem, 6.2vw, 5.95rem); letter-spacing: -.066em; line-height: 1.04; }
 .headline-space { visibility: hidden; display: block; white-space: nowrap; }

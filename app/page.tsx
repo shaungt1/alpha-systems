@@ -44,6 +44,9 @@ export default function Home() {
           <div className="hero-lockup"><BrandMark size={77} /><div><strong>ALPHA SYSTEMS</strong><span>Applied AI and Advanced Software Engineering</span></div></div>
           <HeroHeadline />
           <p>We are an AI-first technology company specializing in custom software engineering, artificial intelligence, systems architecture, and technology research and development. From enterprise AI integration, custom models, and cross-platform applications to computer vision, IoT, and edge computing, we turn complex challenges and ambitious ideas into real-world technology solutions.</p>
+          <p>
+            As a business registered with <a href="https://sam.gov/">SAM.gov</a>, we are positioned to support commercial enterprises, federal agencies, and government contractors through technology consulting, advanced engineering, research and development, and federal contracting opportunities.
+          </p>
           <div className="actions"><Link className="action primary" href="/project-builder"><Workflow size={18} /> Build a Project</Link><Link className="action outline" href="/capabilities">Explore Capabilities</Link></div>
         </div>
         <HeroSignalBand />
